@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/official_logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/official_logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About Us | Nairobi's Trusted Plumbing Experts | Nairobi Plumbers</title>
-  <meta name="description" content="Learn about Nairobi Plumbers, your trusted plumbing experts serving Nairobi with licensed professionals.">
+  <meta name="description" content="Learn about Nairobi Plumbers — licensed professionals serving Nairobi and Eldoret since 2012 with honest pricing and human-first service.">
   <link rel="canonical" href="https://nairobiplumbers.co.ke/about/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:title" content="About Us | Nairobi's Trusted Plumbing Experts | Nairobi Plumbers">
@@ -27,192 +27,210 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
-    /* Reveal animations */
-    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
-    .delay-1 { transition-delay: 0.1s; } .delay-2 { transition-delay: 0.2s; } .delay-3 { transition-delay: 0.3s; }
-
-    /* Page Hero */
-    .page-hero {
-      background: linear-gradient(135deg, #1d3557 0%, #0f1c2e 100%);
-      color: #fff;
-      padding: 5rem 0;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-    }
-    .page-hero::before {
-      content: ''; position: absolute; inset: 0;
-      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
-    }
-    .page-hero h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; color: #fff; }
-    .page-hero p { font-size: 1.1rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.6; }
-    
-    .breadcrumb { font-size: 0.8125rem; opacity: 0.7; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; position: relative; z-index: 2; }
-    .breadcrumb a { color: rgba(255,255,255,0.8); }
-    .breadcrumb a:hover { color: #fff; }
-
-    /* Content */
-    .about-content { padding: 5rem 0; }
     .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-    @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; gap: 3rem; } }
-    
-    .about-image { border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); position: relative; }
-    .about-image img { width: 100%; height: auto; display: block; transition: transform 0.5s ease; }
-    .about-image:hover img { transform: scale(1.05); }
-    .about-badge { position: absolute; bottom: 2rem; left: -2rem; background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; gap: 1rem; align-items: center; z-index: 2; }
-    @media (max-width: 800px) { .about-badge { left: 1rem; right: 1rem; bottom: 1rem; justify-content: center; } }
-    .about-badge-icon { width: 48px; height: 48px; background: var(--primary); color: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-    .about-badge-text h4 { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin:0; line-height:1; }
-    .about-badge-text p { font-size: 0.875rem; color: var(--text-light); margin:0; font-weight:600; }
+    @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
 
-    /* Stats */
-    .stats-container { background: var(--surface-2); padding: 4rem 0; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; text-align: center; }
+    .about-image { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); position: relative; border: 6px solid var(--card-bg); }
+    .about-image img { width: 100%; height: auto; display: block; transition: transform 0.55s var(--ease-calm); }
+    .about-image:hover img { transform: scale(1.03); }
+    .about-badge {
+      position: absolute; bottom: 1.5rem; left: 1.5rem;
+      background: var(--card-bg); backdrop-filter: blur(8px);
+      padding: 1rem 1.25rem; border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: var(--shadow-md); display: flex; gap: 0.9rem; align-items: center;
+    }
+    .about-badge-icon {
+      width: 44px; height: 44px; background: var(--primary); color: #fff;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .about-badge-text h4 { font-size: 1.25rem; font-weight: 800; color: var(--heading); margin: 0; line-height: 1; }
+    .about-badge-text p { font-size: 0.8rem; color: var(--text-light); margin: 0.15rem 0 0; font-weight: 600; }
+
+    .about-checklist { display: flex; flex-direction: column; gap: 0.9rem; margin: 1.75rem 0 2rem; }
+    .about-checklist li { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--heading); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; text-align: center; }
     @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s; }
-    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(230,57,70,0.1); }
-    .stat-num { font-family: 'Poppins', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
-    .stat-label { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--border); padding: 2rem 1.5rem;
+      border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: transform 0.25s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .stat-num { font-family: 'Poppins', sans-serif; font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.35rem; line-height: 1; }
+    .stat-label { font-size: 0.875rem; font-weight: 600; color: var(--heading); }
+
+    .gallery-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; }
+    @media (max-width: 700px) { .gallery-pair { grid-template-columns: 1fr; } }
+    .gallery-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .gallery-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .gallery-card__caption { padding: 1.15rem 1.35rem; font-size: 0.9rem; color: var(--text-light); }
+    .gallery-card__caption strong { color: var(--heading); display: block; margin-bottom: 0.25rem; }
   </style>
 </head>
 <body>
 
-  <!-- ===== TOP BAR ===== -->
-  <div class="topbar">
-    <div class="topbar__inner">
-      <div class="topbar__left">
-        <svg width="16" height="16" viewBox="0 0 512 512" fill="currentColor"><path d="M48 136a40 40 0 0140-40h288a40 40 0 0140 40v240a40 40 0 01-40 40H88a40 40 0 01-40-40V136z" fill="none" stroke="currentColor" stroke-width="32"/><path d="M112 160l144 112 144-112" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        nairobiplumbers@gmail.com
+  <!-- ===== NAVY LOGO SPLASH SCREEN ===== -->
+  <div class="np-splash" id="np-splash" aria-hidden="true">
+    <div class="np-splash__inner">
+      <div class="np-splash__emblem">
+        <img src="/assets/official_logo.png" alt="Nairobi Plumbers">
       </div>
-      <div class="topbar__right">
-        <a href="tel:+254706379094">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-          +254 706 379 094
-        </a>
-      </div>
+      <div class="np-splash__wordmark">NAIROBI PLUMBERS</div>
+      <div class="np-splash__rule"></div>
+      <div class="np-splash__script">Nairobi &amp; Eldoret</div>
     </div>
   </div>
 
-  <!-- ===== NAVBAR ===== -->
+  <!-- ===== QUIET STICKY HEADER ===== -->
   <header class="navbar">
     <div class="navbar__inner">
-      <a href="/" class="navbar__logo">
-        <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers Logo">
+      <a href="/" class="navbar__logo" aria-label="Nairobi Plumbers Home">
+        <span class="navbar__logo-mark">
+          <img src="/assets/official_logo.png" alt="Nairobi Plumbers Logo">
+        </span>
+        <span class="navbar__brand-text">
+          <span class="navbar__brand-name">Nairobi Plumbers</span>
+          <span class="navbar__brand-rule"></span>
+          <span class="navbar__brand-sub">Nairobi &amp; Eldoret</span>
+        </span>
       </a>
-      <nav class="navbar__nav">
-        <a href="/">Home</a>
+
+      <nav class="navbar__nav" aria-label="Main navigation">
         <div class="dropdown">
-          <button class="dropdown__trigger">
-            Plumbing Services
+          <button class="dropdown__trigger" type="button">
+            Plumbing
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="dropdown__menu">
             <a href="/services/bathroom-renovation-nairobi/">Bathroom Renovation</a>
-            <a href="/services/emergency-plumber-nairobi/">Emergency Plumbing</a>
+            <a href="/services/emergency-plumber-nairobi/">Emergency Plumbing (24/7)</a>
             <a href="/services/water-heater-installation-nairobi/">Water Heater Installation</a>
-            <a href="/services/drain-cleaning-nairobi/">Drain Cleaning</a>
+            <a href="/services/drain-cleaning-nairobi/">Drain &amp; Sewer Cleaning</a>
             <a href="/services/toilet-repair-nairobi/">Toilet Repair</a>
             <a href="/services/biodigester-installation-kenya/">Biodigester Installation</a>
-            <a href="/services/" style="font-weight:700;color:var(--primary);">All Services &rarr;</a>
+            <a href="/services/" style="font-weight:700; color:var(--primary);">All Plumbing Services &rarr;</a>
           </div>
         </div>
-        <a href="/products/">All Products</a>
+        <a href="/products/">Products</a>
         <a href="/about/" class="active">About Us</a>
-        <a href="/contact/">Contact us</a>
+        <a href="/contact/">Contact Us</a>
       </nav>
-      <a href="tel:+254706379094" class="btn btn-primary navbar__cta">Call Now</a>
-      <button class="navbar__hamburger" id="hamburger" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
+
+      <div class="navbar__right">
+        <div class="navbar__actions">
+          <a href="tel:+254706379094" class="navbar__phone">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+            +254 706 379 094
+          </a>
+          <a href="/contact/" class="btn btn-primary navbar__cta">GET A QUOTE</a>
+        </div>
+
+        <a href="tel:+254706379094" class="navbar__mobile-phone" aria-label="Call +254 706 379 094">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          0706 379 094
+        </a>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Light mode active — switch to dark mode" aria-pressed="false" title="Light mode (click for dark mode)">
+          <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
+          <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="navbar__hamburger" id="hamburger" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Mobile Menu -->
-  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true">
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile menu">
     <div class="mobile-menu__header">
-      <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers" style="height:44px;">
-      <button class="mobile-menu__close" id="mobile-close" aria-label="Close">&times;</button>
+      <span class="navbar__brand-name" style="color:#fff;">Nairobi Plumbers</span>
+      <button class="mobile-menu__close" id="mobile-close" aria-label="Close menu">&times;</button>
     </div>
     <nav>
       <a href="/">Home</a>
       <a href="/services/">Plumbing Services</a>
-      <a href="/products/">All Products</a>
+      <a href="/products/">Plumbing Products</a>
       <a href="/about/" class="active">About Us</a>
-      <a href="/contact/">Contact us</a>
+      <a href="/contact/">Contact Us</a>
     </nav>
     <a href="tel:+254706379094" class="mobile-menu__phone">Call +254 706 379 094</a>
   </div>
 
-  <!-- ===== HERO ===== -->
+  <!-- ===== PAGE HERO ===== -->
   <section class="page-hero">
-    <div class="container" style="position:relative; z-index:2;">
-      <nav class="breadcrumb reveal">
-        <a href="/">Home</a> <span>/</span> <span>About Us</span>
-      </nav>
-      <h1 class="reveal delay-1">Nairobi's Trusted Plumbing Experts</h1>
-      <p class="reveal delay-2">Licensed professionals, upfront pricing, and a commitment to quality workmanship since 2012.</p>
+    <div class="container">
+      <p class="page-header__eyebrow reveal">Our Story Since 2012</p>
+      <h1 class="page-header__title reveal delay-1">Equal Parts Skilled Plumbers &amp; Good Humans</h1>
+      <p class="page-header__desc reveal delay-2">
+        Serving Nairobi and Eldoret homes and businesses with calm professionalism, upfront pricing, and a 1-year workmanship guarantee.
+      </p>
     </div>
   </section>
 
-  <!-- ===== ABOUT CONTENT ===== -->
-  <section class="about-content">
+  <!-- ===== STORY SECTION ===== -->
+  <section class="section">
     <div class="container about-grid">
       <div class="about-image reveal-left">
-        <img src="../assets/courosel/blog-renovation.jpg" alt="Nairobi Plumbers at work">
+        <img src="/assets/courosel/blog-renovation.jpg" alt="Completed bathroom renovation by Nairobi Plumbers">
         <div class="about-badge">
           <div class="about-badge-icon">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
           <div class="about-badge-text">
             <h4>100%</h4>
-            <p>Guaranteed Work</p>
+            <p>1-Year Workmanship Guarantee</p>
           </div>
         </div>
       </div>
+
       <div class="reveal-right">
-        <span class="section-heading__eyebrow">Our Story</span>
-        <h2 style="font-size:2.5rem; font-weight:800; margin-bottom:1.5rem; color:var(--text);">Serving Nairobi with Pride</h2>
-        <p style="font-size:1.1rem; color:var(--text-light); line-height:1.7; margin-bottom:1.5rem;">
-          Nairobi Plumbers has been serving the Nairobi community for over a decade. We believe in providing transparent, reliable, and high-quality plumbing services to homes and businesses across the city.
+        <span class="section-heading__script">Serving Nairobi with Pride</span>
+        <h2 class="section-heading__title" style="margin-bottom:1.25rem;">Built on Turning Up, Explaining Clearly &amp; Caring About Your Home</h2>
+        <p style="color:var(--text-light); margin-bottom:1.1rem;">
+          Nairobi Plumbers began in 2012 as a small two-person team committed to raising the standard of residential and commercial plumbing across Nairobi. Over more than a decade, we have grown into a trusted team serving estates from Westlands, Kilimani, and Karen to Kasarani, Ruaka, and our branch in Eldoret.
         </p>
-        <p style="font-size:1rem; color:var(--text-light); line-height:1.7; margin-bottom:2rem;">
-          What started as a small team of two has grown into Nairobi's most trusted plumbing company. We have built our reputation on honest pricing, turning up on time, and doing the job right the first time.
+        <p style="color:var(--text-light);">
+          Inviting a tradesperson into your home requires trust. That is why we never use scare tactics or surprise invoices — we listen carefully, walk you through clear options upfront, use durable fixtures, and leave every bathroom and kitchen clean.
         </p>
-        <ul style="display:flex; flex-direction:column; gap:1rem; list-style:none;">
-          <li style="display:flex; align-items:center; gap:0.75rem; font-weight:600; color:var(--text);">
-            <svg width="20" height="20" style="color:var(--primary)" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-            Fully licensed and insured professionals
+
+        <ul class="about-checklist">
+          <li>
+            <svg width="20" height="20" style="color:var(--primary); flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Fully licensed and insured plumbing professionals
           </li>
-          <li style="display:flex; align-items:center; gap:0.75rem; font-weight:600; color:var(--text);">
-            <svg width="20" height="20" style="color:var(--primary)" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <li>
+            <svg width="20" height="20" style="color:var(--primary); flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
             Upfront, transparent pricing — no hidden fees
           </li>
-          <li style="display:flex; align-items:center; gap:0.75rem; font-weight:600; color:var(--text);">
-            <svg width="20" height="20" style="color:var(--primary)" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-            1-year guarantee on workmanship
+          <li>
+            <svg width="20" height="20" style="color:var(--primary); flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            1-year workmanship guarantee on installations and major repairs
           </li>
         </ul>
+
+        <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+          <a href="/contact/" class="btn btn-primary">GET A QUOTE</a>
+          <a href="/services/" class="btn btn-outline">Explore Services</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== STATS ===== -->
-  <section class="stats-container">
+  <!-- ===== STATS & REAL PROJECT PHOTOGRAPHY ===== -->
+  <section class="section section--alt">
     <div class="container">
       <div class="stats-grid">
         <div class="stat-card reveal delay-1">
-          <div class="stat-num">10+</div>
-          <div class="stat-label">Years in Business</div>
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Years Serving Kenya</div>
         </div>
         <div class="stat-card reveal delay-2">
-          <div class="stat-num">5000+</div>
+          <div class="stat-num">5,000+</div>
           <div class="stat-label">Jobs Completed</div>
         </div>
         <div class="stat-card reveal delay-3">
@@ -220,93 +238,133 @@
           <div class="stat-label">Emergency Response</div>
         </div>
         <div class="stat-card reveal delay-4">
-          <div class="stat-num">1hr</div>
-          <div class="stat-label">Average Arrival Time</div>
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Google Review Rating</div>
+        </div>
+      </div>
+
+      <div class="gallery-pair">
+        <div class="gallery-card reveal delay-1">
+          <img src="/assets/courosel/hero-bathroom.jpg" alt="Licensed plumber inspecting bathroom fixtures" loading="lazy">
+          <div class="gallery-card__caption">
+            <strong>Attention to Every Detail</strong>
+            Careful fixture alignment, pressure testing, and clean finishing across residential renovations.
+          </div>
+        </div>
+        <div class="gallery-card reveal delay-2">
+          <img src="/assets/courosel/blog-heater.jpg" alt="Water heater installation by Nairobi Plumbers" loading="lazy">
+          <div class="gallery-card__caption">
+            <strong>Safe Hot Water Installations</strong>
+            Compliant piping and electrical protection for storage heaters, instant showers, and solar systems.
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== FOOTER ===== -->
+  <!-- ===== COMPLIMENTARY INSPECTION BANNER ===== -->
+  <section class="safety-banner">
+    <div class="container">
+      <div class="safety-banner__inner reveal">
+        <div class="safety-banner__left">
+          <div class="safety-banner__icon" aria-hidden="true">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div>
+            <h3 class="safety-banner__title">Complimentary Plumbing &amp; Leak Safety Check</h3>
+            <p class="safety-banner__desc">Included on every booked Nairobi or Eldoret visit — peace of mind for your home and water system.</p>
+          </div>
+        </div>
+        <a href="/contact/" class="btn btn-primary">GET A QUOTE</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEEP NAVY FOOTER ===== -->
   <footer class="footer">
     <div class="container">
+      <div class="footer__center-brand">
+        <div class="footer__logo-badge">
+          <img src="/assets/official_logo.png" alt="Nairobi Plumbers">
+        </div>
+        <div class="footer__brand-title">Nairobi Plumbers</div>
+        <div class="footer__brand-script">Nairobi &amp; Eldoret • Since 2012</div>
+        <p class="footer__brand-copy">Licensed, insured plumbers delivering calm, honest craftsmanship across Nairobi and Eldoret.</p>
+        <div class="footer__circles">
+          <a href="tel:+254706379094" class="footer__circle-btn" aria-label="Call +254 706 379 094">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          </a>
+          <a href="mailto:nairobiplumbers@gmail.com" class="footer__circle-btn" aria-label="Email nairobiplumbers@gmail.com">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+          <a href="https://wa.me/254706379094" target="_blank" rel="noreferrer" class="footer__circle-btn" aria-label="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+          </a>
+          <a href="#" class="footer__circle-btn" aria-label="Instagram">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="footer__circle-btn" aria-label="Facebook">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+
       <div class="footer__grid">
         <div>
-          <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers" style="height:48px; margin-bottom:1rem; filter:brightness(0) invert(1);">
-          <p style="font-size:0.8125rem;color:rgba(255,255,255,0.6);max-width:220px;">Licensed plumbers serving Nairobi and Eldoret since 2012.</p>
-        </div>
-        <div>
-          <h4 class="footer__col-title">Quick Links</h4>
+          <h4 class="footer__col-title">Navigation</h4>
           <ul class="footer__col-list">
             <li><a href="/">Home</a></li>
-            <li><a href="/services/">Services</a></li>
-            <li><a href="/products/">Products</a></li>
+            <li><a href="/services/">Plumbing Services</a></li>
+            <li><a href="/products/">All Products</a></li>
             <li><a href="/about/">About Us</a></li>
-            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/contact/">Contact Us</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer__col-title">Our Services</h4>
+          <h4 class="footer__col-title">Services</h4>
           <ul class="footer__col-list">
             <li><a href="/services/bathroom-renovation-nairobi/">Bathroom Renovation</a></li>
             <li><a href="/services/emergency-plumber-nairobi/">Emergency Plumbing</a></li>
             <li><a href="/services/drain-cleaning-nairobi/">Drain Cleaning</a></li>
-            <li><a href="/services/water-heater-installation-nairobi/">Water Heater</a></li>
+            <li><a href="/services/water-heater-installation-nairobi/">Water Heater Installation</a></li>
             <li><a href="/services/toilet-repair-nairobi/">Toilet Repair</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer__col-title">Contact</h4>
+          <h4 class="footer__col-title">Service Areas</h4>
+          <ul class="footer__col-list">
+            <li><a href="/areas/westlands/">Westlands</a></li>
+            <li><a href="/areas/karen/">Karen</a></li>
+            <li><a href="/areas/kilimani/">Kilimani</a></li>
+            <li><a href="/faq/">FAQs</a></li>
+            <li><a href="/blog/">Plumbing Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer__col-title">Get in Touch</h4>
           <ul class="footer__col-list">
             <li class="footer__contact-item">Ngong Road, Kilimani, Nairobi</li>
+            <li class="footer__contact-item">Also serving Eldoret Town</li>
             <li class="footer__contact-item"><a href="tel:+254706379094">+254 706 379 094</a></li>
             <li class="footer__contact-item"><a href="mailto:nairobiplumbers@gmail.com">nairobiplumbers@gmail.com</a></li>
           </ul>
-          <div class="footer__social">
-            <a href="#" class="footer__social-btn" aria-label="Facebook">f</a>
-            <a href="https://wa.me/254706379094" class="footer__social-btn" aria-label="WhatsApp">w</a>
-          </div>
         </div>
       </div>
     </div>
     <div class="footer__bottom">
-      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <div class="container footer__bottom-inner">
         <p>&copy; <span id="year"></span> Nairobi Plumbers. All rights reserved.</p>
-        <p>Licensed &amp; insured plumbers serving Nairobi.</p>
+        <p>Licensed &amp; insured plumbers serving Nairobi &amp; Eldoret.</p>
       </div>
     </div>
   </footer>
 
   <!-- Floating WA -->
   <a href="https://wa.me/254706379094?text=Hello%20Nairobi%20Plumbers" target="_blank" rel="noreferrer" class="floating-wa" aria-label="Chat on WhatsApp">
-    <svg width="28" height="28" viewBox="0 0 448 512" fill="#fff"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+    <svg width="26" height="26" viewBox="0 0 448 512" fill="#fff"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
     <span class="floating-wa__dot"></span>
   </a>
 
-  <div class="mobile-sticky-cta">
-    <a href="tel:+254706379094">Call Now: +254 706 379 094</a>
-  </div>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    // Navbar mobile
-    const hamburger = document.getElementById("hamburger");
-    const mobileMenu = document.getElementById("mobile-menu");
-    document.getElementById("mobile-close")?.addEventListener("click", () => mobileMenu.classList.remove("open"));
-    hamburger?.addEventListener("click", () => mobileMenu.classList.add("open"));
-
-    // Scroll reveal using IntersectionObserver
-    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(el => observer.observe(el));
-  </script>
+  <script src="../script.js"></script>
 </body>
 </html>

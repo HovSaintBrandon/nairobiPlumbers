@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/official_logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/official_logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact Nairobi Plumbers | Call or WhatsApp Now</title>
-  <meta name="description" content="Call, WhatsApp or email Nairobi Plumbers. Same-day callouts. Available 24/7. Call +254 706 379 094 now!">
+  <meta name="description" content="Call, WhatsApp or email Nairobi Plumbers. Same-day callouts across Nairobi and Eldoret. Available 24/7. Call +254 706 379 094.">
   <link rel="canonical" href="https://nairobiplumbers.co.ke/contact/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:title" content="Contact Nairobi Plumbers | Call or WhatsApp Now">
@@ -27,172 +27,243 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
-    /* Reveal animations */
-    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
-    .delay-1 { transition-delay: 0.1s; } .delay-2 { transition-delay: 0.2s; } .delay-3 { transition-delay: 0.3s; }
-
-    /* Page Hero */
-    .page-hero {
-      background: linear-gradient(135deg, #1d3557 0%, #0f1c2e 100%);
-      color: #fff;
-      padding: 5rem 0;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
+    .contact-form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
     }
-    .page-hero::before {
-      content: ''; position: absolute; inset: 0;
-      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    .contact-form-card h2 { font-size: 1.5rem; color: var(--heading); margin-bottom: 0.4rem; }
+    .contact-form-card .subtitle { font-size: 0.92rem; color: var(--text-light); margin-bottom: 1.75rem; }
+
+    .info-cards { display: flex; flex-direction: column; gap: 1.15rem; }
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.15rem;
+      box-shadow: var(--shadow-sm);
     }
-    .page-hero h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; color: #fff; }
-    .page-hero p { font-size: 1.1rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.6; }
-    .breadcrumb { font-size: 0.8125rem; opacity: 0.7; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; position: relative; z-index: 2; }
-    .breadcrumb a { color: rgba(255,255,255,0.8); }
-    .breadcrumb a:hover { color: #fff; }
-
-    /* Contact Grid */
-    .contact-content { padding: 5rem 0; }
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-    @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
-
-    /* Form Card */
-    .contact-form-card { background: #fff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
-    .contact-form-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-    .contact-form-card p { font-size: 0.9rem; color: var(--text-light); margin-bottom: 2rem; }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
-    .form-group input, .form-group textarea {
-      width: 100%; padding: 0.875rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.95rem; outline: none; transition: all 0.2s; background: var(--surface);
+    .info-card-icon {
+      width: 46px; height: 46px;
+      background: var(--primary-soft); color: var(--primary);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(230,57,70,0.1); }
-    .form-group textarea { min-height: 120px; resize: vertical; }
-    .btn-submit { width: 100%; padding: 1rem; border-radius: 10px; background: #25D366; color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.6rem; transition: background 0.2s; }
-    .btn-submit:hover { background: #128C7E; }
-
-    /* Info Cards */
-    .info-cards { display: flex; flex-direction: column; gap: 1.5rem; }
-    .info-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; display: flex; align-items: flex-start; gap: 1.25rem; transition: box-shadow 0.2s; }
-    .info-card:hover { box-shadow: var(--shadow-md); }
-    .info-card-icon { width: 48px; height: 48px; background: rgba(230,57,70,0.08); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .info-card h4 { font-size: 1.1rem; margin-bottom: 0.25rem; }
-    .info-card p, .info-card a { font-size: 0.95rem; color: var(--text-light); line-height: 1.5; }
+    .info-card h3 { font-size: 1.02rem; color: var(--heading); margin-bottom: 0.25rem; }
+    .info-card p { font-size: 0.92rem; color: var(--text-light); line-height: 1.55; }
     .info-card a { color: var(--primary); font-weight: 600; }
     .info-card a:hover { text-decoration: underline; }
 
-    .map-container { margin-top: 2rem; border-radius: 16px; overflow: hidden; height: 350px; background: var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    .map-container iframe { width: 100%; height: 100%; border: none; }
+    .social-row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.75rem; }
+    .social-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.45rem 0.95rem; border-radius: var(--radius-pill);
+      background: var(--surface-2); color: var(--heading);
+      font-size: 0.82rem; font-weight: 600; border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .social-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    .map-section { padding-top: 0; }
+    .map-wrap {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: stretch;
+    }
+    @media (max-width: 860px) { .map-wrap { grid-template-columns: 1fr; } }
+    .map-container {
+      border-radius: var(--radius-lg); overflow: hidden; min-height: 360px;
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .map-container iframe { width: 100%; height: 100%; min-height: 360px; border: none; display: block; }
+    .service-areas-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .service-areas-box h3 { color: var(--heading); font-size: 1.25rem; margin-bottom: 0.65rem; }
+    .service-areas-box p { color: var(--text-light); font-size: 0.92rem; margin-bottom: 1.25rem; }
   </style>
 </head>
 <body>
 
-  <!-- ===== TOP BAR ===== -->
-  <div class="topbar">
-    <div class="topbar__inner">
-      <div class="topbar__left">
-        <svg width="16" height="16" viewBox="0 0 512 512" fill="currentColor"><path d="M48 136a40 40 0 0140-40h288a40 40 0 0140 40v240a40 40 0 01-40 40H88a40 40 0 01-40-40V136z" fill="none" stroke="currentColor" stroke-width="32"/><path d="M112 160l144 112 144-112" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        nairobiplumbers@gmail.com
+  <!-- ===== NAVY LOGO SPLASH SCREEN ===== -->
+  <div class="np-splash" id="np-splash" aria-hidden="true">
+    <div class="np-splash__inner">
+      <div class="np-splash__emblem">
+        <img src="/assets/official_logo.png" alt="Nairobi Plumbers">
       </div>
-      <div class="topbar__right">
-        <a href="tel:+254706379094">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-          +254 706 379 094
-        </a>
-      </div>
+      <div class="np-splash__wordmark">NAIROBI PLUMBERS</div>
+      <div class="np-splash__rule"></div>
+      <div class="np-splash__script">Nairobi &amp; Eldoret</div>
     </div>
   </div>
 
-  <!-- ===== NAVBAR ===== -->
+  <!-- ===== QUIET STICKY HEADER ===== -->
   <header class="navbar">
     <div class="navbar__inner">
-      <a href="/" class="navbar__logo">
-        <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers Logo">
+      <a href="/" class="navbar__logo" aria-label="Nairobi Plumbers Home">
+        <span class="navbar__logo-mark">
+          <img src="/assets/official_logo.png" alt="Nairobi Plumbers Logo">
+        </span>
+        <span class="navbar__brand-text">
+          <span class="navbar__brand-name">Nairobi Plumbers</span>
+          <span class="navbar__brand-rule"></span>
+          <span class="navbar__brand-sub">Nairobi &amp; Eldoret</span>
+        </span>
       </a>
-      <nav class="navbar__nav">
-        <a href="/">Home</a>
+
+      <nav class="navbar__nav" aria-label="Main navigation">
         <div class="dropdown">
-          <button class="dropdown__trigger">
-            Plumbing Services
+          <button class="dropdown__trigger" type="button">
+            Plumbing
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="dropdown__menu">
             <a href="/services/bathroom-renovation-nairobi/">Bathroom Renovation</a>
-            <a href="/services/emergency-plumber-nairobi/">Emergency Plumbing</a>
+            <a href="/services/emergency-plumber-nairobi/">Emergency Plumbing (24/7)</a>
             <a href="/services/water-heater-installation-nairobi/">Water Heater Installation</a>
-            <a href="/services/drain-cleaning-nairobi/">Drain Cleaning</a>
+            <a href="/services/drain-cleaning-nairobi/">Drain &amp; Sewer Cleaning</a>
             <a href="/services/toilet-repair-nairobi/">Toilet Repair</a>
             <a href="/services/biodigester-installation-kenya/">Biodigester Installation</a>
-            <a href="/services/" style="font-weight:700;color:var(--primary);">All Services &rarr;</a>
+            <a href="/services/" style="font-weight:700; color:var(--primary);">All Plumbing Services &rarr;</a>
           </div>
         </div>
-        <a href="/products/">All Products</a>
+        <a href="/products/">Products</a>
         <a href="/about/">About Us</a>
-        <a href="/contact/" class="active">Contact us</a>
+        <a href="/contact/" class="active">Contact Us</a>
       </nav>
-      <a href="tel:+254706379094" class="btn btn-primary navbar__cta">Call Now</a>
-      <button class="navbar__hamburger" id="hamburger" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
+
+      <div class="navbar__right">
+        <div class="navbar__actions">
+          <a href="tel:+254706379094" class="navbar__phone">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+            +254 706 379 094
+          </a>
+          <a href="#contact-form" class="btn btn-primary navbar__cta">GET A QUOTE</a>
+        </div>
+
+        <a href="tel:+254706379094" class="navbar__mobile-phone" aria-label="Call +254 706 379 094">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          0706 379 094
+        </a>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Light mode active — switch to dark mode" aria-pressed="false" title="Light mode (click for dark mode)">
+          <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
+          <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="navbar__hamburger" id="hamburger" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Mobile Menu -->
-  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true">
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile menu">
     <div class="mobile-menu__header">
-      <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers" style="height:44px;">
-      <button class="mobile-menu__close" id="mobile-close" aria-label="Close">&times;</button>
+      <span class="navbar__brand-name" style="color:#fff;">Nairobi Plumbers</span>
+      <button class="mobile-menu__close" id="mobile-close" aria-label="Close menu">&times;</button>
     </div>
     <nav>
       <a href="/">Home</a>
       <a href="/services/">Plumbing Services</a>
-      <a href="/products/">All Products</a>
+      <a href="/products/">Plumbing Products</a>
       <a href="/about/">About Us</a>
-      <a href="/contact/" class="active">Contact us</a>
+      <a href="/contact/" class="active">Contact Us</a>
     </nav>
     <a href="tel:+254706379094" class="mobile-menu__phone">Call +254 706 379 094</a>
   </div>
 
-  <!-- ===== HERO ===== -->
+  <!-- ===== PAGE HERO ===== -->
   <section class="page-hero">
-    <div class="container" style="position:relative; z-index:2;">
-      <nav class="breadcrumb reveal">
-        <a href="/">Home</a> <span>/</span> <span>Contact</span>
-      </nav>
-      <h1 class="reveal delay-1">Get in Touch</h1>
-      <p class="reveal delay-2">Same-day callouts across Nairobi. We reply within 10 minutes during business hours.</p>
+    <div class="container">
+      <p class="page-header__eyebrow reveal">We're Here to Help</p>
+      <h1 class="page-header__title reveal delay-1">Get in Touch</h1>
+      <p class="page-header__desc reveal delay-2">
+        Same-day callouts across Nairobi and Eldoret. Call directly, send a quick message below, or reach us on WhatsApp.
+      </p>
     </div>
   </section>
 
-  <!-- ===== CONTACT GRID ===== -->
-  <section class="contact-content">
+  <!-- ===== TWO-COLUMN CONTACT SECTION (Left: Details, Right: Simple Form) ===== -->
+  <section class="section">
     <div class="container contact-grid">
-      <!-- Left: Form -->
-      <div class="reveal-left">
+      <!-- Left: Contact Details + Social Links -->
+      <div class="info-cards reveal-left">
+        <div class="info-card">
+          <div class="info-card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.12 6.12l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          </div>
+          <div>
+            <h3>Call Us Directly</h3>
+            <p><a href="tel:+254706379094">+254 706 379 094</a><br>Available 24/7 for urgent callouts &amp; quotes.</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <h3>Email Us</h3>
+            <p><a href="mailto:nairobiplumbers@gmail.com">nairobiplumbers@gmail.com</a><br>We reply promptly during business hours.</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <h3>Nairobi Head Office &amp; Eldoret Branch</h3>
+            <p>Ngong Road, Kilimani, Nairobi<br>Eldoret Town Branch<br>Mon–Sat: 7am – 8pm • Sun: Emergencies</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          </div>
+          <div>
+            <h3>Connect Online</h3>
+            <p>Message our team directly or follow our latest work.</p>
+            <div class="social-row">
+              <a href="https://wa.me/254706379094" target="_blank" rel="noreferrer" class="social-pill">WhatsApp</a>
+              <a href="#" class="social-pill">Instagram</a>
+              <a href="#" class="social-pill">Facebook</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Simple Form -->
+      <div class="reveal-right">
         <div class="contact-form-card">
-          <h3>Send us a message</h3>
-          <p>Fill the form — we'll continue the conversation on WhatsApp.</p>
-          <form id="contact-form">
-            <div class="form-group">
+          <h2>Request a Free Quote</h2>
+          <p class="subtitle">Tell us briefly what you need — your message opens straight into WhatsApp with our plumbers.</p>
+          <form id="contact-form" class="contact-form">
+            <div>
               <label for="name">Your Name</label>
               <input type="text" id="name" placeholder="e.g. James Kamau" required>
             </div>
-            <div class="form-group">
-              <label for="email">Email Address</label>
-              <input type="email" id="email" placeholder="james@example.com">
-            </div>
-            <div class="form-group">
+            <div>
               <label for="phone">Phone Number</label>
               <input type="tel" id="phone" placeholder="07XX XXX XXX" required>
             </div>
-            <div class="form-group">
+            <div>
+              <label for="email">Email Address (optional)</label>
+              <input type="email" id="email" placeholder="james@example.com">
+            </div>
+            <div>
               <label for="service">Service Required</label>
-              <select id="service" style="width:100%;padding:0.875rem;border:1.5px solid var(--border);border-radius:10px;font-size:0.95rem;outline:none;background:var(--surface);cursor:pointer;">
+              <select id="service">
                 <option value="">Select a service...</option>
                 <option value="Bathroom Renovation">Bathroom Renovation</option>
                 <option value="Emergency Plumbing">Emergency Plumbing</option>
@@ -204,127 +275,150 @@
                 <option value="Other">Other</option>
               </select>
             </div>
-            <div class="form-group">
+            <div>
               <label for="message">How can we help?</label>
-              <textarea id="message" placeholder="Describe your plumbing issue or inquiry..." required></textarea>
+              <textarea id="message" placeholder="Describe your plumbing issue, estate/location, or preferred time..." required></textarea>
             </div>
-            <button type="submit" class="btn-submit">
+            <button type="submit" class="btn btn-whatsapp" style="width:100%; padding:0.95rem;">
               <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
               Send via WhatsApp
             </button>
           </form>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Right: Info -->
-      <div class="info-cards reveal-right">
-        <div class="info-card">
-          <div class="info-card-icon">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </div>
-          <div>
-            <h4>Nairobi (Head Office)</h4>
-            <p>Ngong Road, Kilimani, Nairobi<br>Mon–Sat: 7am – 8pm<br>Sun: Emergencies Only</p>
-          </div>
-        </div>
-        
-        <div class="info-card">
-          <div class="info-card-icon">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.12 6.12l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-          </div>
-          <div>
-            <h4>Call Us Directly</h4>
-            <p><a href="tel:+254706379094">+254 706 379 094</a></p>
-          </div>
-        </div>
-
-        <div class="info-card">
-          <div class="info-card-icon">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          </div>
-          <div>
-            <h4>Email Us</h4>
-            <p><a href="mailto:nairobiplumbers@gmail.com">nairobiplumbers@gmail.com</a></p>
-          </div>
-        </div>
-
-        <div class="map-container reveal delay-2">
+  <!-- ===== MAP & SERVICE AREA COVERAGE ===== -->
+  <section class="section map-section">
+    <div class="container">
+      <div class="map-wrap">
+        <div class="map-container reveal">
           <iframe title="Nairobi Plumbers Location - Ngong Road, Nairobi" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.8174!2d36.7879!3d-1.2921!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f10d22ba36f5d%3A0x6a4a2e3f4c2b6a1e!2sNgong%20Rd%2C%20Nairobi!5e0!3m2!1sen!2ske!4v1686700000000!5m2!1sen!2ske" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <div class="service-areas-box reveal delay-1">
+          <span class="section-heading__script">Where We Work</span>
+          <h3>Nairobi Suburbs &amp; Surrounding Areas</h3>
+          <p>Same-day response across Nairobi neighbourhoods from our Kilimani base, plus dedicated plumbing support in Eldoret Town.</p>
+          <div class="areas-grid" style="justify-content:flex-start;">
+            <a href="/areas/westlands/" class="area-btn">Westlands</a>
+            <a href="/areas/karen/" class="area-btn">Karen</a>
+            <a href="/areas/kilimani/" class="area-btn">Kilimani</a>
+            <a href="/areas/kasarani/" class="area-btn">Kasarani</a>
+            <a href="/areas/ruaka/" class="area-btn">Ruaka</a>
+            <a href="/areas/lavington/" class="area-btn">Lavington</a>
+            <a href="/areas/parklands/" class="area-btn">Parklands</a>
+            <span class="area-btn">Eldoret Town</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== FOOTER ===== -->
+  <!-- ===== COMPLIMENTARY INSPECTION BANNER ===== -->
+  <section class="safety-banner">
+    <div class="container">
+      <div class="safety-banner__inner reveal">
+        <div class="safety-banner__left">
+          <div class="safety-banner__icon" aria-hidden="true">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div>
+            <h3 class="safety-banner__title">Complimentary Plumbing &amp; Leak Safety Check</h3>
+            <p class="safety-banner__desc">Included with every site visit — our plumbers check visible valves, pressure, and joints so small issues stay small.</p>
+          </div>
+        </div>
+        <a href="tel:+254706379094" class="btn btn-primary">Call +254 706 379 094</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEEP NAVY FOOTER ===== -->
   <footer class="footer">
     <div class="container">
+      <div class="footer__center-brand">
+        <div class="footer__logo-badge">
+          <img src="/assets/official_logo.png" alt="Nairobi Plumbers">
+        </div>
+        <div class="footer__brand-title">Nairobi Plumbers</div>
+        <div class="footer__brand-script">Nairobi &amp; Eldoret • Since 2012</div>
+        <p class="footer__brand-copy">Licensed, insured plumbers delivering calm, honest craftsmanship across Nairobi and Eldoret.</p>
+        <div class="footer__circles">
+          <a href="tel:+254706379094" class="footer__circle-btn" aria-label="Call +254 706 379 094">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          </a>
+          <a href="mailto:nairobiplumbers@gmail.com" class="footer__circle-btn" aria-label="Email nairobiplumbers@gmail.com">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+          <a href="https://wa.me/254706379094" target="_blank" rel="noreferrer" class="footer__circle-btn" aria-label="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+          </a>
+          <a href="#" class="footer__circle-btn" aria-label="Instagram">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="footer__circle-btn" aria-label="Facebook">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+
       <div class="footer__grid">
         <div>
-          <img src="/assets/nairobi-plumbers-logo.png" alt="Nairobi Plumbers" style="height:48px; margin-bottom:1rem; filter:brightness(0) invert(1);">
-          <p style="font-size:0.8125rem;color:rgba(255,255,255,0.6);max-width:220px;">Licensed plumbers serving Nairobi and Eldoret since 2012.</p>
-        </div>
-        <div>
-          <h4 class="footer__col-title">Quick Links</h4>
+          <h4 class="footer__col-title">Navigation</h4>
           <ul class="footer__col-list">
             <li><a href="/">Home</a></li>
-            <li><a href="/services/">Services</a></li>
-            <li><a href="/products/">Products</a></li>
+            <li><a href="/services/">Plumbing Services</a></li>
+            <li><a href="/products/">All Products</a></li>
             <li><a href="/about/">About Us</a></li>
-            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/contact/">Contact Us</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer__col-title">Our Services</h4>
+          <h4 class="footer__col-title">Services</h4>
           <ul class="footer__col-list">
             <li><a href="/services/bathroom-renovation-nairobi/">Bathroom Renovation</a></li>
             <li><a href="/services/emergency-plumber-nairobi/">Emergency Plumbing</a></li>
             <li><a href="/services/drain-cleaning-nairobi/">Drain Cleaning</a></li>
-            <li><a href="/services/water-heater-installation-nairobi/">Water Heater</a></li>
+            <li><a href="/services/water-heater-installation-nairobi/">Water Heater Installation</a></li>
             <li><a href="/services/toilet-repair-nairobi/">Toilet Repair</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer__col-title">Contact</h4>
+          <h4 class="footer__col-title">Service Areas</h4>
+          <ul class="footer__col-list">
+            <li><a href="/areas/westlands/">Westlands</a></li>
+            <li><a href="/areas/karen/">Karen</a></li>
+            <li><a href="/areas/kilimani/">Kilimani</a></li>
+            <li><a href="/faq/">FAQs</a></li>
+            <li><a href="/blog/">Plumbing Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer__col-title">Get in Touch</h4>
           <ul class="footer__col-list">
             <li class="footer__contact-item">Ngong Road, Kilimani, Nairobi</li>
+            <li class="footer__contact-item">Also serving Eldoret Town</li>
             <li class="footer__contact-item"><a href="tel:+254706379094">+254 706 379 094</a></li>
             <li class="footer__contact-item"><a href="mailto:nairobiplumbers@gmail.com">nairobiplumbers@gmail.com</a></li>
           </ul>
-          <div class="footer__social">
-            <a href="#" class="footer__social-btn" aria-label="Facebook">f</a>
-            <a href="https://wa.me/254706379094" class="footer__social-btn" aria-label="WhatsApp">w</a>
-          </div>
         </div>
       </div>
     </div>
     <div class="footer__bottom">
-      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <div class="container footer__bottom-inner">
         <p>&copy; <span id="year"></span> Nairobi Plumbers. All rights reserved.</p>
-        <p>Licensed &amp; insured plumbers serving Nairobi.</p>
+        <p>Licensed &amp; insured plumbers serving Nairobi &amp; Eldoret.</p>
       </div>
     </div>
   </footer>
 
   <!-- Floating WA -->
   <a href="https://wa.me/254706379094?text=Hello%20Nairobi%20Plumbers" target="_blank" rel="noreferrer" class="floating-wa" aria-label="Chat on WhatsApp">
-    <svg width="28" height="28" viewBox="0 0 448 512" fill="#fff"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+    <svg width="26" height="26" viewBox="0 0 448 512" fill="#fff"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
     <span class="floating-wa__dot"></span>
   </a>
 
-  <div class="mobile-sticky-cta">
-    <a href="tel:+254706379094">Call Now: +254 706 379 094</a>
-  </div>
-
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    // Navbar mobile
-    const hamburger = document.getElementById("hamburger");
-    const mobileMenu = document.getElementById("mobile-menu");
-    document.getElementById("mobile-close")?.addEventListener("click", () => mobileMenu.classList.remove("open"));
-    hamburger?.addEventListener("click", () => mobileMenu.classList.add("open"));
-
-    // Quote form
     document.getElementById("contact-form")?.addEventListener("submit", function(e) {
       e.preventDefault();
       const name    = document.getElementById("name").value;
@@ -338,18 +432,7 @@
       msg += `\n\n${message}\n\nThank You!`;
       window.open(`https://wa.me/254706379094?text=${encodeURIComponent(msg)}`, "_blank");
     });
-
-    // Scroll reveal using IntersectionObserver
-    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(el => observer.observe(el));
   </script>
+  <script src="../script.js"></script>
 </body>
 </html>

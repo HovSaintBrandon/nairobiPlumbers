@@ -1,6 +1,7 @@
 /**
  * Nairobi Plumbers — script.js
- * Shared JavaScript for all pages
+ * Shared JavaScript for splash transitions, navigation, services, blog,
+ * live products API, WhatsApp ordering, and inquiry basket.
  */
 
 /* ============================================================
@@ -20,62 +21,252 @@ function waLink(msg) {
 }
 
 /* ============================================================
-   HERO SLIDES DATA
+   DARK / LIGHT THEME TOGGLE (Sun = Light Mode, Moon = Dark Mode)
+   ============================================================ */
+function getSavedTheme() {
+  try {
+    return localStorage.getItem("np_theme") === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+}
+
+// Apply saved theme immediately to avoid flash
+applyTheme(getSavedTheme());
+
+function createThemeButton() {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "theme-toggle";
+  btn.className = "theme-toggle";
+  btn.innerHTML = `
+    <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <line x1="12" y1="2" x2="12" y2="5"/>
+      <line x1="12" y1="19" x2="12" y2="22"/>
+      <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/>
+      <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/>
+      <line x1="2" y1="12" x2="5" y2="12"/>
+      <line x1="19" y1="12" x2="22" y2="12"/>
+      <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/>
+      <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>
+    </svg>
+    <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>`;
+  return btn;
+}
+
+function initTheme() {
+  let btn = document.getElementById("theme-toggle");
+  if (!btn) {
+    const target =
+      document.querySelector(".navbar__right") ||
+      document.querySelector(".navbar__inner");
+    if (target) {
+      btn = createThemeButton();
+      const hamburger = target.querySelector(".navbar__hamburger");
+      if (hamburger) {
+        target.insertBefore(btn, hamburger);
+      } else {
+        target.appendChild(btn);
+      }
+    }
+  }
+  if (!btn) return;
+
+  const syncButtonState = () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.setAttribute("aria-label", isDark ? "Dark mode active — switch to light mode" : "Light mode active — switch to dark mode");
+    btn.setAttribute("title", isDark ? "Dark mode (click for light mode)" : "Light mode (click for dark mode)");
+  };
+
+  syncButtonState();
+
+  btn.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const next = isDark ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem("np_theme", next);
+    } catch {
+      /* ignore storage errors */
+    }
+    syncButtonState();
+  });
+}
+
+/* ============================================================
+   NAVY LOGO SPLASH SCREEN (Page Entry & Exit Transition)
+   ============================================================ */
+const OFFICIAL_LOGO = "/assets/official_logo.png";
+
+function ensureOfficialFavicon() {
+  const head = document.head;
+  if (!head) return;
+  let icon = head.querySelector('link[rel="icon"]');
+  if (!icon) {
+    icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.type = "image/png";
+    head.appendChild(icon);
+  }
+  icon.href = OFFICIAL_LOGO;
+
+  let apple = head.querySelector('link[rel="apple-touch-icon"]');
+  if (!apple) {
+    apple = document.createElement("link");
+    apple.rel = "apple-touch-icon";
+    head.appendChild(apple);
+  }
+  apple.href = OFFICIAL_LOGO;
+}
+
+ensureOfficialFavicon();
+
+function ensureSplashElement() {
+  let splash = document.getElementById("np-splash");
+  if (!splash) {
+    splash = document.createElement("div");
+    splash.id = "np-splash";
+    splash.className = "np-splash";
+    splash.setAttribute("aria-hidden", "true");
+    splash.innerHTML = `
+      <div class="np-splash__inner">
+        <div class="np-splash__emblem">
+          <img src="${OFFICIAL_LOGO}" alt="Nairobi Plumbers">
+        </div>
+        <div class="np-splash__wordmark">NAIROBI PLUMBERS</div>
+        <div class="np-splash__rule"></div>
+        <div class="np-splash__script">Nairobi &amp; Eldoret</div>
+      </div>`;
+    document.body.prepend(splash);
+  }
+  return splash;
+}
+
+function initSplash() {
+  const splash = ensureSplashElement();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hideDelay = reducedMotion ? 120 : 950;
+
+  const hideSplash = () => {
+    splash.classList.add("is-hidden");
+  };
+
+  setTimeout(hideSplash, hideDelay);
+
+  // Ensure bfcache back/forward navigation never leaves splash stuck
+  window.addEventListener("pageshow", () => {
+    setTimeout(hideSplash, 150);
+  });
+
+  // Smooth navy logo transition when navigating between internal pages
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+    const href = link.getAttribute("href");
+    if (
+      !href ||
+      href.startsWith("#") ||
+      href.startsWith("tel:") ||
+      href.startsWith("mailto:") ||
+      link.target === "_blank"
+    ) {
+      return;
+    }
+
+    let targetUrl;
+    try {
+      targetUrl = new URL(link.href, window.location.href);
+    } catch {
+      return;
+    }
+
+    if (targetUrl.origin !== window.location.origin) return;
+    if (targetUrl.pathname === window.location.pathname && targetUrl.hash) return;
+
+    e.preventDefault();
+    splash.classList.remove("is-hidden");
+    setTimeout(() => {
+      window.location.href = targetUrl.href;
+    }, reducedMotion ? 100 : 420);
+  });
+}
+
+/* ============================================================
+   HERO SLIDES DATA (Existing Carousel Photos)
    ============================================================ */
 const heroSlides = [
   {
-    subtitle: "Bathroom Renovation Services in Nairobi",
-    desc:     "Transform your bathroom with modern designs, quality fittings, and expert finishing.",
-    image:    "assets/courosel/hero-bathroom.jpg",
+    subtitle: "Bathroom Renovation & Fitting Craft",
+    desc:     "Licensed plumbers ready to help with modern bathroom upgrades, quality fittings, and clean finishing.",
+    image:    "/assets/courosel/hero-bathroom.jpg",
   },
   {
-    subtitle: "Kitchen Sink Tap Repair Services",
-    desc:     "Fix leaks, replace faulty taps, and restore your kitchen's convenience quickly.",
-    image:    "assets/courosel/hero-kitchen.jpg",
+    subtitle: "Kitchen Sink & Tap Repairs",
+    desc:     "Prompt leak repairs, mixer tap installations, and tidy workmanship in your home or business.",
+    image:    "/assets/courosel/hero-kitchen.jpg",
   },
   {
-    subtitle: "Shower Cubicle Installation in Nairobi",
-    desc:     "Enhance your bathroom with elegant, space-saving shower cubicles tailored to your style.",
-    image:    "assets/courosel/hero-shower.jpg",
+    subtitle: "Glass Shower Cubicles & Enclosures",
+    desc:     "Tailored tempered-glass shower enclosures fitted with precision across Nairobi estates.",
+    image:    "/assets/courosel/hero-shower.jpg",
   },
 ];
 
 /* ============================================================
-   SERVICES DATA
+   SERVICES DATA (Existing Project & Asset Photos)
    ============================================================ */
 const services = [
   {
     title: "Toilet Repair & Drain Unclogging",
-    desc:  "Expert toilet repair and drain unclogging services in Nairobi. We fix toilet issues and clear clogged drain lines efficiently.",
+    desc:  "Fast diagnostics, cistern & valve repairs, and clean drain line clearing across Nairobi homes and offices.",
     href:  "/services/toilet-repair-nairobi/",
-    image: "assets/courosel/blog-pipes.jpg",
+    image: "/assets/courosel/blog-pipes.jpg",
   },
   {
-    title: "Emergency Plumbing Services 24/7",
-    desc:  "24/7 emergency plumbing response in Nairobi. Our skilled team handles burst pipes, water leaks, and more with speed.",
+    title: "Emergency Plumbing — 24/7",
+    desc:  "Calm, rapid response for burst pipes, sudden leaks, and urgent shutoffs day or night, weekends included.",
     href:  "/services/emergency-plumber-nairobi/",
-    image: "assets/courosel/blog-heater.jpg",
+    image: "/assets/courosel/blog-heater.jpg",
   },
   {
     title: "Bathroom Renovation Services",
-    desc:  "Top-quality bathroom renovation in Kenya. From design to installation, we transform your bathroom into a luxurious retreat.",
+    desc:  "Complete makeovers — tiling, vanities, shower enclosures, and fixtures installed with a 1-year workmanship guarantee.",
     href:  "/services/bathroom-renovation-nairobi/",
-    image: "assets/courosel/blog-renovation.jpg",
+    image: "/assets/courosel/blog-renovation.jpg",
   },
   {
-    title: "Water Heater Installation",
-    desc:  "Expert water heater installation in Nairobi. We install your heater safely and efficiently for reliable hot water supply.",
+    title: "Water Heater & Instant Showers",
+    desc:  "Safe supply and installation of instant showers, storage heaters, and solar water systems.",
     href:  "/services/water-heater-installation-nairobi/",
-    image: "assets/storage-heater.png",
+    image: "/assets/storage-heater.png",
   },
   {
     title: "Drain & Sewer Cleaning",
-    desc:  "Professional drain and sewer cleaning services in Nairobi using modern equipment. Thorough, fast, and affordable.",
+    desc:  "Thorough unblocking and preventative pipe inspection using modern equipment — tidy, honest, and upfront.",
     href:  "/services/drain-cleaning-nairobi/",
-    image: "assets/courosel/hero-kitchen.jpg",
+    image: "/assets/courosel/hero-kitchen.jpg",
+  },
+  {
+    title: "Biodigester Installation",
+    desc:  "Eco-friendly, low-maintenance waste management systems built for Nairobi and surrounding residential plots.",
+    href:  "/services/biodigester-installation-kenya/",
+    image: "/assets/courosel/hero-shower.jpg",
   },
 ];
-
 
 /* ============================================================
    BLOG DATA
@@ -84,30 +275,30 @@ const blogPosts = [
   {
     title:   "How to Choose the Right Water Heater for Your Home",
     excerpt: "Instant vs storage heaters — we break down the pros and cons so you can make the right decision for your Nairobi home.",
-    image:   "assets/courosel/blog-heater.jpg",
+    image:   "/assets/courosel/blog-heater.jpg",
     readMin: 4,
   },
   {
     title:   "Signs Your Pipes Need Immediate Attention",
     excerpt: "Ignoring minor leaks can lead to major water damage. Here are the warning signs every Nairobi homeowner should know.",
-    image:   "assets/courosel/blog-pipes.jpg",
+    image:   "/assets/courosel/blog-pipes.jpg",
     readMin: 3,
   },
   {
     title:   "Complete Guide to Bathroom Renovation in Nairobi",
-    excerpt: "Planning a bathroom makeover? Our step-by-step guide covers budgeting, materials, timelines, and how to find the right plumber.",
-    image:   "assets/courosel/blog-renovation.jpg",
+    excerpt: "Planning a bathroom makeover? Our step-by-step guide covers budgeting, materials, timelines, and choosing the right plumber.",
+    image:   "/assets/courosel/blog-renovation.jpg",
     readMin: 6,
   },
 ];
 
 /* ============================================================
-   NAVBAR
+   NAVBAR & MOBILE MENU
    ============================================================ */
 function initNavbar() {
-  const hamburger = document.getElementById("hamburger");
+  const hamburger  = document.getElementById("hamburger");
   const mobileMenu = document.getElementById("mobile-menu");
-  const closeBtn = document.getElementById("mobile-close");
+  const closeBtn   = document.getElementById("mobile-close");
 
   if (hamburger && mobileMenu) {
     hamburger.addEventListener("click", () => mobileMenu.classList.add("open"));
@@ -115,31 +306,68 @@ function initNavbar() {
     mobileMenu.addEventListener("click", (e) => {
       if (e.target === mobileMenu) mobileMenu.classList.remove("open");
     });
+    mobileMenu.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => mobileMenu.classList.remove("open"));
+    });
   }
 }
 
 /* ============================================================
-   HERO
+   SCROLL REVEAL & FAQ ACCORDION
+   ============================================================ */
+function initScrollReveal() {
+  const revealEls = document.querySelectorAll(".reveal, .reveal-left, .reveal-right");
+  if (!revealEls.length) return;
+
+  if (!("IntersectionObserver" in window)) {
+    revealEls.forEach((el) => el.classList.add("visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => observer.observe(el));
+}
+
+function initFaq() {
+  document.querySelectorAll(".faq-item__q").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains("open");
+      document.querySelectorAll(".faq-item").forEach((i) => i.classList.remove("open"));
+      if (!isOpen) item.classList.add("open");
+    });
+  });
+}
+
+/* ============================================================
+   HERO PHOTO SWITCHER
    ============================================================ */
 function initHero() {
   const slidesWrap = document.querySelector(".hero__slides");
   const dotsWrap   = document.querySelector(".hero__dots");
   const prevBtn    = document.querySelector(".hero__prev");
   const nextBtn    = document.querySelector(".hero__next");
-  const brand      = document.getElementById("hero-brand");
   const subtitle   = document.getElementById("hero-subtitle");
   const desc       = document.getElementById("hero-desc");
 
   if (!slidesWrap) return;
 
-  // Build slide images
   heroSlides.forEach((s, i) => {
     const div = document.createElement("div");
     div.className = "hero__slide" + (i === 0 ? " active" : "");
-    div.innerHTML = `<img src="${s.image}" alt="${s.subtitle}" loading="${i === 0 ? 'eager' : 'lazy'}">`;
+    div.innerHTML = `<img src="${s.image}" alt="${s.subtitle}" loading="${i === 0 ? "eager" : "lazy"}">`;
     slidesWrap.appendChild(div);
 
-    // Dot
     const dot = document.createElement("button");
     dot.className = "hero__dot" + (i === 0 ? " active" : "");
     dot.setAttribute("aria-label", `Slide ${i + 1}`);
@@ -158,7 +386,6 @@ function initHero() {
     current = (idx + heroSlides.length) % heroSlides.length;
     slides[current].classList.add("active");
     dots[current]?.classList.add("active");
-    // Update text
     if (subtitle) subtitle.textContent = heroSlides[current].subtitle;
     if (desc)     desc.textContent     = heroSlides[current].desc;
     resetTimer();
@@ -166,7 +393,7 @@ function initHero() {
 
   function resetTimer() {
     clearInterval(timer);
-    timer = setInterval(() => goTo(current + 1), 5000);
+    timer = setInterval(() => goTo(current + 1), 5500);
   }
 
   prevBtn?.addEventListener("click", () => goTo(current - 1));
@@ -175,38 +402,41 @@ function initHero() {
 }
 
 /* ============================================================
-   HOME PAGE
+   HOME PAGE SECTIONS
    ============================================================ */
 function initHomePage() {
-  // Services grid
   const sg = document.getElementById("services-grid");
   if (sg) {
-    sg.innerHTML = services.map(s => `
-      <div class="service-card">
-        <div class="service-card__img-wrap">
-          <img src="${s.image}" alt="${s.title}" loading="lazy" onerror="this.src='assets/instant-shower.png'">
-        </div>
+    sg.innerHTML = services
+      .map(
+        (s, idx) => `
+      <article class="service-card--navy reveal delay-${(idx % 3) + 1}">
+        <a href="${s.href}" class="service-card__img-wrap">
+          <img src="${s.image}" alt="${s.title}" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
+        </a>
         <div class="service-card__body">
           <div>
             <a href="${s.href}"><h3 class="service-card__title">${s.title}</h3></a>
             <p class="service-card__desc">${s.desc}</p>
           </div>
-          <a href="${waLink(`Hello Nairobi Plumbers, I would like to inquire about: ${s.title}`)}" target="_blank" rel="noreferrer" class="service-card__wa">
-            <svg width="16" height="16" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
-            Order Via WhatsApp
-          </a>
+          <div class="service-card__links">
+            <a href="${s.href}" class="service-card__learn">Learn More &rarr;</a>
+            <a href="${waLink(`Hello Nairobi Plumbers, I would like to inquire about: ${s.title}`)}" target="_blank" rel="noreferrer" class="service-card__wa-pill">WhatsApp</a>
+          </div>
         </div>
-      </div>`).join("");
+      </article>`
+      )
+      .join("");
   }
 
-
-  // Blog
   const bg = document.getElementById("blog-grid");
   if (bg) {
-    bg.innerHTML = blogPosts.map(b => `
-      <article class="blog-card">
+    bg.innerHTML = blogPosts
+      .map(
+        (b, idx) => `
+      <article class="blog-card reveal delay-${idx + 1}">
         <div class="blog-card__img-wrap">
-          <img src="${b.image}" alt="${b.title}" loading="lazy" onerror="this.src='assets/instant-shower.png'">
+          <img src="${b.image}" alt="${b.title}" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
         </div>
         <div class="blog-card__body">
           <p class="blog-card__meta">${b.readMin} min read</p>
@@ -217,12 +447,17 @@ function initHomePage() {
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
-      </article>`).join("");
+      </article>`
+      )
+      .join("");
   }
+
+  // Re-observe dynamically injected cards
+  initScrollReveal();
 }
 
 /* ============================================================
-   PRODUCTS PAGE
+   PRODUCTS PAGE (Preserves Live API Call)
    ============================================================ */
 async function initProductsPage() {
   const container   = document.getElementById("products-grid");
@@ -230,11 +465,12 @@ async function initProductsPage() {
   const searchInput = document.getElementById("product-search");
   if (!container) return;
 
-  container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;"><p>Loading products...</p></div>';
+  container.innerHTML =
+    '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-light);"><p>Loading products...</p></div>';
 
   let allProducts = [];
   try {
-    const res  = await fetch('https://nairobiplumbers-scraper.onrender.com/api/products');
+    const res  = await fetch("https://nairobiplumbers-scraper.onrender.com/api/products");
     const data = await res.json();
     if (data.success && data.data && data.data.length > 0) {
       allProducts = data.data;
@@ -247,10 +483,19 @@ async function initProductsPage() {
 
   function renderGrid(list) {
     if (list.length === 0) {
-      container.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted);">No products found.</p>';
+      container.innerHTML =
+        '<p style="grid-column:1/-1;text-align:center;padding:2.5rem;color:var(--muted);">No products found.</p>';
       return;
     }
-    container.innerHTML = list.map(p => productCardHtml(p)).join("");
+    container.innerHTML = list.map((p) => productCardHtml(p)).join("");
+
+    container.querySelectorAll(".product-card__basket-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name  = btn.getAttribute("data-name") || "Product";
+        const price = Number(btn.getAttribute("data-price")) || 0;
+        window.addToBasket?.({ name, price });
+      });
+    });
   }
 
   function renderCategories() {
@@ -259,18 +504,18 @@ async function initProductsPage() {
       acc[p.category] = (acc[p.category] || 0) + 1;
       return acc;
     }, {});
-    let html = `<li><a href="#" class="active" data-cat="all">All Products (${allProducts.length})</a></li>`;
+    let html = `<li><a href="#" class="active" data-cat="all">All Products <span>(${allProducts.length})</span></a></li>`;
     Object.entries(cats).forEach(([cat, count]) => {
       html += `<li><a href="#" data-cat="${cat}">${cat} <span style="color:var(--muted)">(${count})</span></a></li>`;
     });
     catList.innerHTML = html;
-    catList.querySelectorAll("a").forEach(link => {
+    catList.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", (e) => {
         e.preventDefault();
-        catList.querySelectorAll("a").forEach(a => a.classList.remove("active"));
-        e.target.classList.add("active");
-        const sel = e.target.getAttribute("data-cat");
-        filtered = sel === "all" ? [...allProducts] : allProducts.filter(p => p.category === sel);
+        catList.querySelectorAll("a").forEach((a) => a.classList.remove("active"));
+        link.classList.add("active");
+        const sel = link.getAttribute("data-cat");
+        filtered = sel === "all" ? [...allProducts] : allProducts.filter((p) => p.category === sel);
         renderGrid(filtered);
       });
     });
@@ -282,67 +527,79 @@ async function initProductsPage() {
   if (searchInput) {
     searchInput.addEventListener("input", (e) => {
       const q = e.target.value.toLowerCase();
-      filtered = allProducts.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        (p.description && p.description.toLowerCase().includes(q))
+      filtered = allProducts.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.description && p.description.toLowerCase().includes(q))
       );
       renderGrid(filtered);
     });
   }
 }
 
+function escapeAttr(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function productCardHtml(p) {
-  const price  = p.salePrice || p.price;
+  const price = p.salePrice || p.price;
   const badgeHtml = p.badge ? `<div class="product-card__badge">${p.badge}</div>` : "";
-  const slug = p.url ? p.url.split('/').filter(Boolean).pop() : p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug = p.url ? p.url.split("/").filter(Boolean).pop() : p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const productPageUrl = `https://nairobiplumbers.co.ke/products/${slug}/`;
   const waText = `Hello Nairobi Plumbers, I would like to inquire and order:\n\n*${p.name}*\n*Product URL:* ${productPageUrl}\n\nThank You!`;
-  const waUrl  = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waText)}`;
+  const waUrl = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waText)}`;
 
   return `
     <div class="product-card">
       ${badgeHtml}
       <div class="product-card__img-wrap">
-        <img src="${p.image}" alt="${p.name}" class="product-card__img" loading="lazy" onerror="this.src='assets/instant-shower.png'">
+        <img src="${p.image}" alt="${escapeAttr(p.name)}" class="product-card__img" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
       </div>
       <div class="product-card__content">
         <h3 class="product-card__title">${p.name}</h3>
-        ${p.description ? `<p class="product-card__desc">${p.description}</p>` : ''}
+        ${p.description ? `<p class="product-card__desc">${p.description}</p>` : ""}
         <div class="product-card__prices">
           <span class="product-card__price">KES ${price.toLocaleString()}</span>
           ${p.salePrice ? `<span class="product-card__original">KES ${p.price.toLocaleString()}</span>` : ""}
         </div>
-        <a href="${waUrl}" target="_blank" rel="noreferrer" class="product-card__btn">
-          <svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
-          Order Via WhatsApp
-        </a>
+        <div class="product-card__actions">
+          <a href="${waUrl}" target="_blank" rel="noreferrer" class="product-card__btn">
+            <svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+            Order Via WhatsApp
+          </a>
+          <button type="button" class="product-card__basket-btn" data-name="${escapeAttr(p.name)}" data-price="${price}">
+            + Add to Inquiry Basket
+          </button>
+        </div>
       </div>
     </div>`;
 }
 
 /* ============================================================
-   INQUIRY BASKET
+   INQUIRY BASKET (localStorage: np_basket)
    ============================================================ */
 function initInquiry() {
-  const floatBtn   = document.getElementById("inquiry-float");
-  const drawer     = document.getElementById("inquiry-drawer");
-  const backdrop   = document.getElementById("inquiry-backdrop");
-  const closeBtn   = document.getElementById("inquiry-close");
-  const list       = document.getElementById("inquiry-list");
-  const empty      = document.getElementById("inquiry-empty");
-  const footer     = document.getElementById("inquiry-footer");
-  const waBtn      = document.getElementById("inquiry-wa-btn");
-  const clearBtn   = document.getElementById("inquiry-clear");
-  const countEls   = document.querySelectorAll(".inquiry-count");
-  const totalEl    = document.getElementById("inquiry-total-amount");
+  const floatBtn = document.getElementById("inquiry-float");
+  const drawer   = document.getElementById("inquiry-drawer");
+  const backdrop = document.getElementById("inquiry-backdrop");
+  const closeBtn = document.getElementById("inquiry-close");
+  const list     = document.getElementById("inquiry-list");
+  const empty    = document.getElementById("inquiry-empty");
+  const footer   = document.getElementById("inquiry-footer");
+  const waBtn    = document.getElementById("inquiry-wa-btn");
+  const clearBtn = document.getElementById("inquiry-clear");
+  const countEls = document.querySelectorAll(".inquiry-count");
+  const totalEl  = document.getElementById("inquiry-total-amount");
 
   let basket = JSON.parse(localStorage.getItem("np_basket") || "[]");
 
-  function save() { localStorage.setItem("np_basket", JSON.stringify(basket)); }
+  function save() {
+    localStorage.setItem("np_basket", JSON.stringify(basket));
+  }
 
   function render() {
     if (!list) return;
-    countEls.forEach(el => el.textContent = basket.length);
+    countEls.forEach((el) => (el.textContent = basket.length));
     if (basket.length === 0) {
       if (empty)  empty.style.display  = "";
       if (footer) footer.style.display = "none";
@@ -350,22 +607,32 @@ function initInquiry() {
     } else {
       if (empty)  empty.style.display  = "none";
       if (footer) footer.style.display = "";
-      list.innerHTML = basket.map((item, idx) => `
+      list.innerHTML = basket
+        .map(
+          (item, idx) => `
         <li class="inquiry-drawer__item">
           <span>${item.name}</span>
           <span style="font-weight:700; white-space:nowrap;">KES ${item.price.toLocaleString()}</span>
           <button onclick="removeItem(${idx})" aria-label="Remove">&times;</button>
-        </li>`).join("");
+        </li>`
+        )
+        .join("");
       const total = basket.reduce((s, i) => s + i.price, 0);
       if (totalEl) totalEl.textContent = `KES ${total.toLocaleString()}`;
       if (waBtn) {
-        const msg = `Hello Nairobi Plumbers, I'd like to inquire about:\n` + basket.map(i => `- ${i.name}: KES ${i.price.toLocaleString()}`).join("\n");
+        const msg =
+          `Hello Nairobi Plumbers, I'd like to inquire about:\n` +
+          basket.map((i) => `- ${i.name}: KES ${i.price.toLocaleString()}`).join("\n");
         waBtn.href = waLink(msg);
       }
     }
   }
 
-  window.removeItem = (idx) => { basket.splice(idx, 1); save(); render(); };
+  window.removeItem = (idx) => {
+    basket.splice(idx, 1);
+    save();
+    render();
+  };
 
   window.addToBasket = (item) => {
     basket.push(item);
@@ -377,7 +644,11 @@ function initInquiry() {
   floatBtn?.addEventListener("click", () => drawer?.classList.add("open"));
   closeBtn?.addEventListener("click", () => drawer?.classList.remove("open"));
   backdrop?.addEventListener("click", () => drawer?.classList.remove("open"));
-  clearBtn?.addEventListener("click", () => { basket = []; save(); render(); });
+  clearBtn?.addEventListener("click", () => {
+    basket = [];
+    save();
+    render();
+  });
 
   render();
 }
@@ -386,14 +657,23 @@ function initInquiry() {
    BOOTSTRAP
    ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  initSplash();
   initNavbar();
   initHero();
+  initFaq();
   initInquiry();
+  initScrollReveal();
+
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   const path = window.location.pathname;
-  if (path === "/" || path.endsWith("index.html") || path.endsWith("/nairobiPlumbers/")) {
+  if (path === "/" || path.endsWith("/index.html") && !path.includes("/products/") && !path.includes("/services/") && !path.includes("/about/") && !path.includes("/contact/") && !path.includes("/areas/") && !path.includes("/blog/") && !path.includes("/faq/")) {
     initHomePage();
   } else if (path.includes("/products/")) {
     initProductsPage();
+  } else if (path.includes("/blog/")) {
+    initHomePage();
   }
 });
