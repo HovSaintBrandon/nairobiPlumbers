@@ -5,6 +5,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/official_logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/official_logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="api-origin" content="https://nairobiplumbers-scraper.onrender.com">
   <title>Plumbing Products in Kenya | Pipes, Fittings &amp; Accessories | Nairobi Plumbers</title>
   <meta name="description" content="Browse quality plumbing products in Kenya including instant showers, storage heaters, taps, fittings, valves, and bathroom accessories.">
   <link rel="canonical" href="https://nairobiplumbers.co.ke/products/" />
@@ -137,15 +138,65 @@
     <aside class="products-sidebar">
       <input type="text" id="product-search" class="products-search" placeholder="Search products..." aria-label="Search products">
       <h3>Categories</h3>
-      <ul id="category-list">
-        <li><a href="#" class="active" data-cat="all">Loading categories...</a></li>
+      <ul id="category-list" aria-busy="true">
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:65%"></span><span class="np-skel skeleton-cat__count"></span></li>
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:78%"></span><span class="np-skel skeleton-cat__count"></span></li>
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:58%"></span><span class="np-skel skeleton-cat__count"></span></li>
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:72%"></span><span class="np-skel skeleton-cat__count"></span></li>
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:62%"></span><span class="np-skel skeleton-cat__count"></span></li>
+        <li class="skeleton-cat"><span class="np-skel skeleton-cat__name" style="width:70%"></span><span class="np-skel skeleton-cat__count"></span></li>
       </ul>
     </aside>
 
     <div>
-      <div class="products-grid" id="products-grid">
-        <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-light);">
-          <p>Loading products...</p>
+      <div class="products-grid" id="products-grid" aria-busy="true" aria-label="Loading products">
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="np-skel skeleton-card__img"><span class="np-skel skeleton-card__badge"></span></div>
+          <div class="skeleton-card__body">
+            <span class="np-skel skeleton-card__title"></span>
+            <span class="np-skel skeleton-card__title--short"></span>
+            <span class="np-skel skeleton-card__desc"></span>
+            <span class="np-skel skeleton-card__desc--short"></span>
+            <div class="skeleton-card__prices"><span class="np-skel skeleton-card__price"></span><span class="np-skel skeleton-card__old"></span></div>
+            <span class="np-skel skeleton-card__btn"></span>
+            <span class="np-skel skeleton-card__btn"></span>
+          </div>
+        </div>
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="np-skel skeleton-card__img"><span class="np-skel skeleton-card__badge"></span></div>
+          <div class="skeleton-card__body">
+            <span class="np-skel skeleton-card__title"></span>
+            <span class="np-skel skeleton-card__title--short"></span>
+            <span class="np-skel skeleton-card__desc"></span>
+            <span class="np-skel skeleton-card__desc--short"></span>
+            <div class="skeleton-card__prices"><span class="np-skel skeleton-card__price"></span><span class="np-skel skeleton-card__old"></span></div>
+            <span class="np-skel skeleton-card__btn"></span>
+            <span class="np-skel skeleton-card__btn"></span>
+          </div>
+        </div>
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="np-skel skeleton-card__img"><span class="np-skel skeleton-card__badge"></span></div>
+          <div class="skeleton-card__body">
+            <span class="np-skel skeleton-card__title"></span>
+            <span class="np-skel skeleton-card__title--short"></span>
+            <span class="np-skel skeleton-card__desc"></span>
+            <span class="np-skel skeleton-card__desc--short"></span>
+            <div class="skeleton-card__prices"><span class="np-skel skeleton-card__price"></span><span class="np-skel skeleton-card__old"></span></div>
+            <span class="np-skel skeleton-card__btn"></span>
+            <span class="np-skel skeleton-card__btn"></span>
+          </div>
+        </div>
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="np-skel skeleton-card__img"><span class="np-skel skeleton-card__badge"></span></div>
+          <div class="skeleton-card__body">
+            <span class="np-skel skeleton-card__title"></span>
+            <span class="np-skel skeleton-card__title--short"></span>
+            <span class="np-skel skeleton-card__desc"></span>
+            <span class="np-skel skeleton-card__desc--short"></span>
+            <div class="skeleton-card__prices"><span class="np-skel skeleton-card__price"></span><span class="np-skel skeleton-card__old"></span></div>
+            <span class="np-skel skeleton-card__btn"></span>
+            <span class="np-skel skeleton-card__btn"></span>
+          </div>
         </div>
       </div>
     </div>

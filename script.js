@@ -16,6 +16,29 @@ const SITE = {
   whatsapp:  "254706379094",
 };
 
+const DEFAULT_API_ORIGIN = "https://nairobiplumbers-scraper.onrender.com";
+
+function resolveApiOrigin() {
+  if (typeof window === "undefined") return DEFAULT_API_ORIGIN;
+  if (typeof window.API_ORIGIN === "string" && window.API_ORIGIN.trim()) {
+    return window.API_ORIGIN.trim().replace(/\/+$/, "");
+  }
+  const meta = document.querySelector('meta[name="api-origin"]');
+  if (meta?.content?.trim()) {
+    return meta.content.trim().replace(/\/+$/, "");
+  }
+  return DEFAULT_API_ORIGIN;
+}
+
+const API_ORIGIN = resolveApiOrigin();
+const PLACEHOLDER_IMAGE = `${API_ORIGIN}/api/images/placeholder`;
+
+function resolveApiImageUrl(imagePath) {
+  if (!imagePath) return PLACEHOLDER_IMAGE;
+  if (/^https?:\/\//i.test(imagePath)) return imagePath;
+  return `${API_ORIGIN}${imagePath.startsWith("/") ? imagePath : `/${imagePath}`}`;
+}
+
 function waLink(msg) {
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;
 }
@@ -527,30 +550,96 @@ function formatKes(amount) {
   return num > 0 ? `KES ${num.toLocaleString()}` : "Price on request";
 }
 
+let catalogCache = null;
+let catalogPromise = null;
+
+async function fetchProductsCatalog(force = false) {
+  if (!force && catalogCache) return catalogCache;
+  if (!force && catalogPromise) return catalogPromise;
+
+  catalogPromise = fetch(`${API_ORIGIN}/api/products`)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      if (!payload?.success || !Array.isArray(payload.data)) {
+        throw new Error("Invalid products response");
+      }
+      catalogCache = payload.data;
+      return catalogCache;
+    })
+    .finally(() => {
+      catalogPromise = null;
+    });
+
+  return catalogPromise;
+}
+
 function resolveProductMeta(p) {
-  const rawSale = parseKesPrice(p.salePrice);
-  const rawBase = parseKesPrice(p.price);
-  const activePrice = rawSale > 0 ? rawSale : rawBase;
-  const originalPrice = rawSale > 0 && rawBase > rawSale ? rawBase : 0;
+  const rawOriginal = parseKesPrice(p.originalPrice ?? p.price);
+  const rawFinal = parseKesPrice(p.finalPrice ?? p.salePrice ?? p.price ?? rawOriginal);
+  const activePrice = rawFinal > 0 ? rawFinal : rawOriginal;
+  const computedDiscount = parseKesPrice(p.discount);
+  const discount = computedDiscount > 0
+    ? computedDiscount
+    : rawOriginal > activePrice
+      ? rawOriginal - activePrice
+      : 0;
+  const originalPrice = discount > 0 && rawOriginal > activePrice ? rawOriginal : 0;
+
   const slug = p.url
     ? p.url.split("/").filter(Boolean).pop()
-    : p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    : String(p.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const productPageUrl = `https://nairobiplumbers.co.ke/products/${slug}/`;
-  let imageUrl = p.image || "/assets/instant-shower.png";
-  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
-    try {
-      imageUrl = new URL(imageUrl, "https://nairobiplumbers.co.ke").href;
-    } catch {
-      imageUrl = "https://nairobiplumbers.co.ke/assets/instant-shower.png";
-    }
-  }
+  const imageUrl = resolveApiImageUrl(p.image);
+
   return {
-    name: p.name,
+    id: p.id || slug,
+    name: p.name || "Product",
     price: activePrice,
     originalPrice,
+    discount,
     image: imageUrl,
     url: productPageUrl,
+    waLink: p.waLink || "",
   };
+}
+
+function renderProductsSkeleton(count = 8) {
+  return Array.from({ length: count })
+    .map(
+      () => `
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="np-skel skeleton-card__img">
+          <span class="np-skel skeleton-card__badge"></span>
+        </div>
+        <div class="skeleton-card__body">
+          <span class="np-skel skeleton-card__title"></span>
+          <span class="np-skel skeleton-card__title--short"></span>
+          <span class="np-skel skeleton-card__desc"></span>
+          <span class="np-skel skeleton-card__desc--short"></span>
+          <div class="skeleton-card__prices">
+            <span class="np-skel skeleton-card__price"></span>
+            <span class="np-skel skeleton-card__old"></span>
+          </div>
+          <span class="np-skel skeleton-card__btn"></span>
+          <span class="np-skel skeleton-card__btn"></span>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderCategoriesSkeleton(count = 8) {
+  const widths = [66, 78, 56, 72, 62, 74, 60, 68];
+  return Array.from({ length: count })
+    .map(
+      (_, i) => `
+      <li class="skeleton-cat" aria-hidden="true">
+        <span class="np-skel skeleton-cat__name" style="width:${widths[i % widths.length]}%"></span>
+        <span class="np-skel skeleton-cat__count"></span>
+      </li>`
+    )
+    .join("");
 }
 
 async function initProductsPage() {
@@ -559,28 +648,41 @@ async function initProductsPage() {
   const searchInput = document.getElementById("product-search");
   if (!container) return;
 
-  container.innerHTML =
-    '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-light);"><p>Loading products...</p></div>';
-
   let allProducts = [];
-  try {
-    const res  = await fetch("https://nairobiplumbers-scraper.onrender.com/api/products");
-    const data = await res.json();
-    if (data.success && data.data && data.data.length > 0) {
-      allProducts = data.data;
-      // Hydrate any legacy basket items (e.g. saved with 0 price or missing image)
-      window.hydrateBasketFromProducts?.(allProducts);
+  let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
+  let searchQuery = searchInput?.value?.trim().toLowerCase() || "";
+
+  function showLoadingSkeleton() {
+    container.setAttribute("aria-busy", "true");
+    container.innerHTML = renderProductsSkeleton(8);
+    if (catList) {
+      catList.setAttribute("aria-busy", "true");
+      catList.innerHTML = renderCategoriesSkeleton(8);
     }
-  } catch (e) {
-    console.warn("API unavailable, using local data");
   }
 
-  let filtered = [...allProducts];
+  function applyFilters() {
+    let list = allProducts;
+    if (activeCategory !== "all") {
+      list = list.filter((p) => p.category === activeCategory);
+    }
+    if (searchQuery) {
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchQuery) ||
+          (p.description && p.description.toLowerCase().includes(searchQuery))
+      );
+    }
+    renderGrid(list);
+  }
 
   function renderGrid(list) {
+    container.removeAttribute("aria-busy");
     if (list.length === 0) {
-      container.innerHTML =
-        '<p style="grid-column:1/-1;text-align:center;padding:2.5rem;color:var(--muted);">No products found.</p>';
+      container.innerHTML = `
+        <div class="products-status">
+          <p>No products found matching your selection.</p>
+        </div>`;
       return;
     }
     container.innerHTML = list.map((p) => productCardHtml(p)).join("");
@@ -598,50 +700,133 @@ async function initProductsPage() {
 
   function renderCategories() {
     if (!catList) return;
+    catList.removeAttribute("aria-busy");
     const cats = allProducts.reduce((acc, p) => {
       acc[p.category] = (acc[p.category] || 0) + 1;
       return acc;
     }, {});
-    let html = `<li><a href="#" class="active" data-cat="all">All Products <span>(${allProducts.length})</span></a></li>`;
-    Object.entries(cats).forEach(([cat, count]) => {
-      html += `<li><a href="#" data-cat="${cat}">${cat} <span style="color:var(--muted)">(${count})</span></a></li>`;
-    });
+
+    if (activeCategory !== "all" && !cats[activeCategory]) {
+      activeCategory = "all";
+    }
+
+    let html = `<li><a href="#" class="${activeCategory === "all" ? "active" : ""}" data-cat="all">All Products <span>(${allProducts.length})</span></a></li>`;
+    Object.entries(cats)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .forEach(([cat, count]) => {
+        const isActive = activeCategory === cat ? "active" : "";
+        html += `<li><a href="#" class="${isActive}" data-cat="${escapeAttr(cat)}">${escapeHtml(cat)} <span style="color:var(--muted)">(${count})</span></a></li>`;
+      });
+
     catList.innerHTML = html;
     catList.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", (e) => {
         e.preventDefault();
         catList.querySelectorAll("a").forEach((a) => a.classList.remove("active"));
         link.classList.add("active");
-        const sel = link.getAttribute("data-cat");
-        filtered = sel === "all" ? [...allProducts] : allProducts.filter((p) => p.category === sel);
-        renderGrid(filtered);
+        activeCategory = link.getAttribute("data-cat") || "all";
+        applyFilters();
       });
     });
   }
 
-  renderCategories();
-  renderGrid(filtered);
+  async function loadCatalog(force = false) {
+    showLoadingSkeleton();
+    try {
+      allProducts = await fetchProductsCatalog(force);
+      window.hydrateBasketFromProducts?.(allProducts);
+      renderCategories();
+      applyFilters();
+    } catch (err) {
+      console.warn("API unavailable:", err);
+      container.removeAttribute("aria-busy");
+      if (catList) {
+        catList.removeAttribute("aria-busy");
+        catList.innerHTML = '<li><a href="#" class="active" data-cat="all">All Products (0)</a></li>';
+      }
+      container.innerHTML = `
+        <div class="products-status">
+          <p>Unable to load products right now. Our server may be waking up — please retry.</p>
+          <button type="button" class="btn btn-primary" id="retry-products-btn">Retry Loading Products</button>
+        </div>`;
+      document.getElementById("retry-products-btn")?.addEventListener("click", () => loadCatalog(true));
+    }
+  }
 
   if (searchInput) {
     searchInput.addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase();
-      filtered = allProducts.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.description && p.description.toLowerCase().includes(q))
-      );
-      renderGrid(filtered);
+      searchQuery = e.target.value.trim().toLowerCase();
+      applyFilters();
     });
+  }
+
+  await loadCatalog(false);
+}
+
+async function initProductDetailPage() {
+  const detailGrid = document.querySelector(".product-detail-grid");
+  if (!detailGrid) return;
+
+  const titleEl = detailGrid.querySelector("h1");
+  const imgBox = detailGrid.querySelector(".product-detail-img");
+  const imgEl = detailGrid.querySelector(".product-detail-img img");
+  const priceEl = detailGrid.querySelector(".product-price");
+  const descEl = detailGrid.querySelector(".product-desc");
+  const waBtn = detailGrid.querySelector("a.btn-whatsapp");
+  const targetName = titleEl?.textContent?.trim().toLowerCase();
+  if (!targetName) return;
+
+  imgBox?.classList.add("is-loading");
+  try {
+    const list = await fetchProductsCatalog(false);
+    const match = list.find((p) => String(p.name || "").trim().toLowerCase() === targetName);
+    if (!match) return;
+
+    const meta = resolveProductMeta(match);
+    if (imgEl) {
+      imgEl.src = meta.image;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = PLACEHOLDER_IMAGE;
+      };
+    }
+    if (priceEl) {
+      priceEl.innerHTML = meta.originalPrice > 0
+        ? `<span>${formatKes(meta.price)}</span> <span class="product-card__original" style="font-size:1.1rem;margin-left:0.5rem;">${formatKes(meta.originalPrice)}</span> <span class="product-card__save" style="font-size:0.85rem;margin-left:0.4rem;">Save KES ${meta.discount.toLocaleString()}</span>`
+        : formatKes(meta.price);
+    }
+    if (descEl && match.description) {
+      descEl.textContent = match.description;
+    }
+    if (waBtn && meta.waLink) {
+      waBtn.href = meta.waLink;
+    }
+  } catch (err) {
+    console.warn("Detail hydration skipped:", err);
+  } finally {
+    imgBox?.classList.remove("is-loading");
   }
 }
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function escapeAttr(str) {
-  return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function productCardHtml(p) {
   const meta = resolveProductMeta(p);
-  const badgeHtml = p.badge ? `<div class="product-card__badge">${p.badge}</div>` : "";
+  const badgeText = meta.discount > 0
+    ? `Save KES ${meta.discount.toLocaleString()}`
+    : p.badge || "";
+  const badgeHtml = badgeText ? `<div class="product-card__badge">${escapeHtml(badgeText)}</div>` : "";
   const priceLabel = formatKes(meta.price);
   const waText = [
     "Hello Nairobi Plumbers, I would like to inquire and order:",
@@ -653,23 +838,24 @@ function productCardHtml(p) {
     "",
     "Thank you!",
   ].join("\n");
-  const waUrl = waLink(waText);
+  const waUrl = meta.waLink || waLink(waText);
 
   return `
     <div class="product-card">
       ${badgeHtml}
       <div class="product-card__img-wrap">
-        <img src="${escapeAttr(meta.image)}" alt="${escapeAttr(meta.name)}" class="product-card__img" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
+        <img src="${escapeAttr(meta.image)}" alt="${escapeAttr(meta.name)}" class="product-card__img" loading="lazy" onerror="this.onerror=null;this.src='${escapeAttr(PLACEHOLDER_IMAGE)}'">
       </div>
       <div class="product-card__content">
-        <h3 class="product-card__title">${meta.name}</h3>
-        ${p.description ? `<p class="product-card__desc">${p.description}</p>` : ""}
+        <h3 class="product-card__title">${escapeHtml(meta.name)}</h3>
+        ${p.description ? `<p class="product-card__desc">${escapeHtml(p.description)}</p>` : ""}
         <div class="product-card__prices">
           <span class="product-card__price">${priceLabel}</span>
           ${meta.originalPrice > 0 ? `<span class="product-card__original">${formatKes(meta.originalPrice)}</span>` : ""}
+          ${meta.discount > 0 ? `<span class="product-card__save">Save KES ${meta.discount.toLocaleString()}</span>` : ""}
         </div>
         <div class="product-card__actions">
-          <a href="${waUrl}" target="_blank" rel="noreferrer" class="product-card__btn">
+          <a href="${escapeAttr(waUrl)}" target="_blank" rel="noreferrer" class="product-card__btn">
             <svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
             Order Via WhatsApp
           </a>
@@ -850,8 +1036,12 @@ function initInquiry() {
         item.price = match.price;
         changed = true;
       }
-      if ((!item.image || item.image.startsWith("/assets/")) && match.image) {
+      if ((!item.image || item.image.startsWith("/assets/") || item.image.includes("quickfixplumbers")) && match.image) {
         item.image = match.image;
+        changed = true;
+      }
+      if (match.price > 0 && parseKesPrice(item.price) !== match.price) {
+        item.price = match.price;
         changed = true;
       }
       if (!item.url && match.url) {
@@ -896,7 +1086,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (path === "/" || path.endsWith("/index.html") && !path.includes("/products/") && !path.includes("/services/") && !path.includes("/about/") && !path.includes("/contact/") && !path.includes("/areas/") && !path.includes("/blog/") && !path.includes("/faq/")) {
     initHomePage();
   } else if (path.includes("/products/")) {
-    initProductsPage();
+    if (document.getElementById("products-grid")) {
+      initProductsPage();
+    } else {
+      initProductDetailPage();
+    }
   } else if (path.includes("/blog/")) {
     initHomePage();
   }

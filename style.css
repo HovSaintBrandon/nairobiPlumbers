@@ -37,6 +37,9 @@
   --whatsapp:       #25D366;
   --whatsapp-dark:  #128C7E;
 
+  --skeleton-base:  #e2e8f0;
+  --skeleton-shine: #f8fafc;
+
   --radius-sm:      8px;
   --radius:         14px;
   --radius-lg:      22px;
@@ -74,6 +77,9 @@ html[data-theme="dark"] {
   --border:         rgba(255, 255, 255, 0.12);
   --border-dark:    rgba(255, 255, 255, 0.12);
   --watermark:      rgba(255, 255, 255, 0.035);
+
+  --skeleton-base:  #1e3354;
+  --skeleton-shine: #294570;
 
   --shadow-sm:      0 2px 10px rgba(0, 0, 0, 0.25);
   --shadow-md:      0 12px 30px rgba(0, 0, 0, 0.35);
@@ -1542,12 +1548,25 @@ html[data-theme="dark"] .theme-toggle__moon {
 .product-card__prices {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   margin-bottom: 0.85rem;
   margin-top: auto;
 }
 .product-card__price { font-size: 1.05rem; font-weight: 700; color: var(--heading); }
 .product-card__original { font-size: 0.8rem; color: var(--muted); text-decoration: line-through; }
+.product-card__save {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f766e;
+  background: rgba(13, 148, 136, 0.12);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-pill);
+}
+html[data-theme="dark"] .product-card__save {
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.16);
+}
 .product-card__actions {
   display: flex;
   flex-direction: column;
@@ -1585,6 +1604,96 @@ html[data-theme="dark"] .product-card__btn:hover { color: #4ade80; }
   border-color: var(--primary);
   color: #fff;
 }
+
+/* ---------- Skeleton Loader (Products, Categories & Detail) ---------- */
+@keyframes np-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.np-skel {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: np-shimmer 1.45s ease-in-out infinite;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-skel { animation: none; background: var(--skeleton-base); }
+}
+
+.skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.skeleton-card__img {
+  position: relative;
+  aspect-ratio: 1;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.skeleton-card__badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 68px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+}
+.skeleton-card__body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+.skeleton-card__title { height: 15px; width: 86%; }
+.skeleton-card__title--short { height: 15px; width: 58%; margin-bottom: 0.25rem; }
+.skeleton-card__desc { height: 11px; width: 100%; }
+.skeleton-card__desc--short { height: 11px; width: 72%; margin-bottom: 0.5rem; }
+.skeleton-card__prices {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  margin-bottom: 0.45rem;
+}
+.skeleton-card__price { height: 20px; width: 92px; }
+.skeleton-card__old { height: 14px; width: 64px; }
+.skeleton-card__btn { height: 34px; width: 100%; border-radius: var(--radius-pill); }
+
+.skeleton-cat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+}
+.skeleton-cat__name { height: 13px; border-radius: 6px; }
+.skeleton-cat__count { height: 13px; width: 26px; border-radius: var(--radius-pill); }
+
+.product-detail-img.is-loading {
+  position: relative;
+  min-height: 320px;
+}
+.products-status {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-light);
+}
+.products-status p { margin-bottom: 1rem; }
 
 /* ==========================================================================
    13. SUBPAGE HEADERS, CONTACT, ABOUT, FLOATING ELEMENTS
