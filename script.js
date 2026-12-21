@@ -296,9 +296,64 @@ const blogPosts = [
    NAVBAR & MOBILE MENU
    ============================================================ */
 function initNavbar() {
-  const hamburger  = document.getElementById("hamburger");
-  const mobileMenu = document.getElementById("mobile-menu");
-  const closeBtn   = document.getElementById("mobile-close");
+  const navInner = document.querySelector(".navbar__inner");
+  if (navInner && !navInner.querySelector(".navbar__mobile-phone")) {
+    const mobilePhone = document.createElement("a");
+    mobilePhone.href = SITE.phoneHref;
+    mobilePhone.className = "navbar__mobile-phone";
+    mobilePhone.setAttribute("aria-label", `Call ${SITE.phone}`);
+    mobilePhone.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>0706 379 094`;
+    const targetRight = navInner.querySelector(".navbar__right") || navInner;
+    const toggleOrHam = targetRight.querySelector(".theme-toggle, .navbar__hamburger");
+    if (toggleOrHam) {
+      targetRight.insertBefore(mobilePhone, toggleOrHam);
+    } else {
+      targetRight.appendChild(mobilePhone);
+    }
+  }
+
+  let hamburger = document.getElementById("hamburger");
+  if (!hamburger && navInner) {
+    hamburger = document.createElement("button");
+    hamburger.type = "button";
+    hamburger.id = "hamburger";
+    hamburger.className = "navbar__hamburger";
+    hamburger.setAttribute("aria-label", "Open menu");
+    const targetRight = navInner.querySelector(".navbar__right") || navInner;
+    targetRight.appendChild(hamburger);
+  }
+  if (hamburger && hamburger.children.length === 0) {
+    hamburger.innerHTML = "<span></span><span></span><span></span>";
+  }
+
+  let mobileMenu = document.getElementById("mobile-menu");
+  if (!mobileMenu) {
+    mobileMenu = document.createElement("div");
+    mobileMenu.id = "mobile-menu";
+    mobileMenu.className = "mobile-menu";
+    mobileMenu.setAttribute("role", "dialog");
+    mobileMenu.setAttribute("aria-modal", "true");
+    mobileMenu.setAttribute("aria-label", "Mobile menu");
+    mobileMenu.innerHTML = `
+      <div class="mobile-menu__header">
+        <span class="navbar__brand-name" style="color:#fff;">Nairobi Plumbers</span>
+        <button class="mobile-menu__close" id="mobile-close" aria-label="Close menu">&times;</button>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/services/">Plumbing Services</a>
+        <a href="/products/">Plumbing Products</a>
+        <a href="/about/">About Us</a>
+        <a href="/contact/">Contact Us</a>
+      </nav>
+      <a href="${SITE.phoneHref}" class="mobile-menu__phone">Call ${SITE.phone}</a>`;
+    document.body.appendChild(mobileMenu);
+  }
+
+  const closeBtn = document.getElementById("mobile-close");
+  if (closeBtn && !closeBtn.textContent.trim()) {
+    closeBtn.innerHTML = "&times;";
+  }
 
   if (hamburger && mobileMenu) {
     hamburger.addEventListener("click", () => mobileMenu.classList.add("open"));
@@ -826,9 +881,9 @@ function initInquiry() {
    BOOTSTRAP
    ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
+  initNavbar();
   initTheme();
   initSplash();
-  initNavbar();
   initHero();
   initFaq();
   initInquiry();

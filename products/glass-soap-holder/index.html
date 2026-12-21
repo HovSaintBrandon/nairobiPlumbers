@@ -52,8 +52,11 @@
     .breadcrumb a:hover { color: #fff; }
     
     .product-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 5rem 0; align-items: center; }
-    @media(max-width: 900px) { .product-detail-grid { grid-template-columns: 1fr; } }
+    .product-detail-grid > * { min-width: 0; }
+    .product-detail-grid h1 { font-size: clamp(1.6rem, 4vw, 2.5rem) !important; color: var(--heading); }
+    @media(max-width: 900px) { .product-detail-grid { grid-template-columns: 1fr; gap: 2rem; padding: 2.75rem 0; } }
     .product-detail-img { width: 100%; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: #fff; padding: 2rem; }
+    @media(max-width: 640px) { .product-detail-img { padding: 1rem; } .page-hero { padding: 2.75rem 0; } }
     .product-detail-img img { width: 100%; height: auto; object-fit: contain; }
     .product-price { font-size: 2rem; font-weight: 700; color: var(--primary); margin: 1rem 0; }
     .product-desc { font-size: 1.1rem; color: var(--text-light); line-height: 1.6; margin-bottom: 2rem; }
@@ -154,5 +157,6 @@
     }, { threshold: 0.1 });
     revealEls.forEach(el => observer.observe(el));
   </script>
+  <script src="../../script.js"></script>
 </body>
 </html>

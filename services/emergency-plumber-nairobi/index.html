@@ -62,14 +62,23 @@
 
     .service-content { padding: 5rem 0; }
     .service-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; }
-    @media (max-width: 900px) { .service-grid { grid-template-columns: 1fr; } }
+    .service-grid > * { min-width: 0; }
+    @media (max-width: 900px) {
+      .service-content { padding: 3rem 0; }
+      .service-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .service-sidebar { position: static; top: auto; }
+    }
+    @media (max-width: 640px) {
+      .page-hero { padding: 3.25rem 0; }
+      .service-sidebar { padding: 1.35rem; }
+    }
     
-    .content-body h2 { font-size: 1.75rem; margin: 2.5rem 0 1rem; color: var(--text); }
+    .content-body h2 { font-size: 1.75rem; margin: 2.5rem 0 1rem; color: var(--heading); }
     .content-body p { margin-bottom: 1.25rem; font-size: 1.05rem; line-height: 1.7; color: var(--text-light); }
     .content-body ul { margin-bottom: 1.5rem; padding-left: 1.5rem; color: var(--text-light); }
     .content-body li { margin-bottom: 0.5rem; line-height: 1.6; }
 
-    .service-sidebar { background: var(--surface); padding: 2rem; border-radius: 16px; position: sticky; top: 100px; }
+    .service-sidebar { background: var(--card-bg); border: 1px solid var(--border); padding: 2rem; border-radius: 16px; position: sticky; top: 100px; }
     .service-sidebar h3 { font-size: 1.25rem; margin-bottom: 1rem; }
     .service-sidebar .btn { width: 100%; display: flex; justify-content: center; margin-bottom: 1rem; }
   </style>
@@ -276,5 +285,6 @@
     }, { threshold: 0.12 });
     revealEls.forEach(el => observer.observe(el));
   </script>
+  <script src="../../script.js"></script>
 </body>
 </html>
