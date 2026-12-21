@@ -459,6 +459,45 @@ function initHomePage() {
 /* ============================================================
    PRODUCTS PAGE (Preserves Live API Call)
    ============================================================ */
+function parseKesPrice(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+  if (!value) return 0;
+  const cleaned = String(value).replace(/,/g, "");
+  const match = cleaned.match(/(\d+(?:\.\d+)?)/);
+  return match ? Math.round(Number(match[1])) : 0;
+}
+
+function formatKes(amount) {
+  const num = parseKesPrice(amount);
+  return num > 0 ? `KES ${num.toLocaleString()}` : "Price on request";
+}
+
+function resolveProductMeta(p) {
+  const rawSale = parseKesPrice(p.salePrice);
+  const rawBase = parseKesPrice(p.price);
+  const activePrice = rawSale > 0 ? rawSale : rawBase;
+  const originalPrice = rawSale > 0 && rawBase > rawSale ? rawBase : 0;
+  const slug = p.url
+    ? p.url.split("/").filter(Boolean).pop()
+    : p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const productPageUrl = `https://nairobiplumbers.co.ke/products/${slug}/`;
+  let imageUrl = p.image || "/assets/instant-shower.png";
+  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+    try {
+      imageUrl = new URL(imageUrl, "https://nairobiplumbers.co.ke").href;
+    } catch {
+      imageUrl = "https://nairobiplumbers.co.ke/assets/instant-shower.png";
+    }
+  }
+  return {
+    name: p.name,
+    price: activePrice,
+    originalPrice,
+    image: imageUrl,
+    url: productPageUrl,
+  };
+}
+
 async function initProductsPage() {
   const container   = document.getElementById("products-grid");
   const catList     = document.getElementById("category-list");
@@ -474,6 +513,8 @@ async function initProductsPage() {
     const data = await res.json();
     if (data.success && data.data && data.data.length > 0) {
       allProducts = data.data;
+      // Hydrate any legacy basket items (e.g. saved with 0 price or missing image)
+      window.hydrateBasketFromProducts?.(allProducts);
     }
   } catch (e) {
     console.warn("API unavailable, using local data");
@@ -492,8 +533,10 @@ async function initProductsPage() {
     container.querySelectorAll(".product-card__basket-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const name  = btn.getAttribute("data-name") || "Product";
-        const price = Number(btn.getAttribute("data-price")) || 0;
-        window.addToBasket?.({ name, price });
+        const price = parseKesPrice(btn.getAttribute("data-price"));
+        const image = btn.getAttribute("data-image") || "";
+        const url   = btn.getAttribute("data-url") || "";
+        window.addToBasket?.({ name, price, image, url });
       });
     });
   }
@@ -542,32 +585,47 @@ function escapeAttr(str) {
 }
 
 function productCardHtml(p) {
-  const price = p.salePrice || p.price;
+  const meta = resolveProductMeta(p);
   const badgeHtml = p.badge ? `<div class="product-card__badge">${p.badge}</div>` : "";
-  const slug = p.url ? p.url.split("/").filter(Boolean).pop() : p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const productPageUrl = `https://nairobiplumbers.co.ke/products/${slug}/`;
-  const waText = `Hello Nairobi Plumbers, I would like to inquire and order:\n\n*${p.name}*\n*Product URL:* ${productPageUrl}\n\nThank You!`;
-  const waUrl = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waText)}`;
+  const priceLabel = formatKes(meta.price);
+  const waText = [
+    "Hello Nairobi Plumbers, I would like to inquire and order:",
+    "",
+    `*${meta.name}*`,
+    `Price: *${priceLabel}*`,
+    `Picture: ${meta.image}`,
+    `Product URL: ${meta.url}`,
+    "",
+    "Thank you!",
+  ].join("\n");
+  const waUrl = waLink(waText);
 
   return `
     <div class="product-card">
       ${badgeHtml}
       <div class="product-card__img-wrap">
-        <img src="${p.image}" alt="${escapeAttr(p.name)}" class="product-card__img" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
+        <img src="${escapeAttr(meta.image)}" alt="${escapeAttr(meta.name)}" class="product-card__img" loading="lazy" onerror="this.src='/assets/instant-shower.png'">
       </div>
       <div class="product-card__content">
-        <h3 class="product-card__title">${p.name}</h3>
+        <h3 class="product-card__title">${meta.name}</h3>
         ${p.description ? `<p class="product-card__desc">${p.description}</p>` : ""}
         <div class="product-card__prices">
-          <span class="product-card__price">KES ${price.toLocaleString()}</span>
-          ${p.salePrice ? `<span class="product-card__original">KES ${p.price.toLocaleString()}</span>` : ""}
+          <span class="product-card__price">${priceLabel}</span>
+          ${meta.originalPrice > 0 ? `<span class="product-card__original">${formatKes(meta.originalPrice)}</span>` : ""}
         </div>
         <div class="product-card__actions">
           <a href="${waUrl}" target="_blank" rel="noreferrer" class="product-card__btn">
             <svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
             Order Via WhatsApp
           </a>
-          <button type="button" class="product-card__basket-btn" data-name="${escapeAttr(p.name)}" data-price="${price}">
+          <button
+            type="button"
+            class="product-card__basket-btn"
+            data-name="${escapeAttr(meta.name)}"
+            data-price="${meta.price}"
+            data-image="${escapeAttr(meta.image)}"
+            data-url="${escapeAttr(meta.url)}"
+          >
             + Add to Inquiry Basket
           </button>
         </div>
@@ -591,7 +649,21 @@ function initInquiry() {
   const countEls = document.querySelectorAll(".inquiry-count");
   const totalEl  = document.getElementById("inquiry-total-amount");
 
-  let basket = JSON.parse(localStorage.getItem("np_basket") || "[]");
+  let basket = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem("np_basket") || "[]");
+    basket = Array.isArray(raw)
+      ? raw.map((item) => ({
+          name:  item.name || "Product",
+          price: parseKesPrice(item.price),
+          qty:   Math.max(1, Number(item.qty) || 1),
+          image: item.image || "/assets/instant-shower.png",
+          url:   item.url || "",
+        }))
+      : [];
+  } catch {
+    basket = [];
+  }
 
   function save() {
     localStorage.setItem("np_basket", JSON.stringify(basket));
@@ -599,7 +671,9 @@ function initInquiry() {
 
   function render() {
     if (!list) return;
-    countEls.forEach((el) => (el.textContent = basket.length));
+    const totalQty = basket.reduce((sum, item) => sum + (item.qty || 1), 0);
+    countEls.forEach((el) => (el.textContent = totalQty));
+
     if (basket.length === 0) {
       if (empty)  empty.style.display  = "";
       if (footer) footer.style.display = "none";
@@ -607,26 +681,78 @@ function initInquiry() {
     } else {
       if (empty)  empty.style.display  = "none";
       if (footer) footer.style.display = "";
+
       list.innerHTML = basket
-        .map(
-          (item, idx) => `
+        .map((item, idx) => {
+          const qty = item.qty || 1;
+          const unitPrice = parseKesPrice(item.price);
+          const lineTotal = unitPrice * qty;
+          return `
         <li class="inquiry-drawer__item">
-          <span>${item.name}</span>
-          <span style="font-weight:700; white-space:nowrap;">KES ${item.price.toLocaleString()}</span>
-          <button onclick="removeItem(${idx})" aria-label="Remove">&times;</button>
-        </li>`
-        )
+          <img
+            src="${escapeAttr(item.image || "/assets/instant-shower.png")}"
+            alt="${escapeAttr(item.name)}"
+            class="inquiry-drawer__thumb"
+            onerror="this.src='/assets/instant-shower.png'"
+          >
+          <div class="inquiry-drawer__info">
+            <span class="inquiry-drawer__name">${escapeAttr(item.name)}</span>
+            <div class="inquiry-drawer__meta">
+              <div class="inquiry-qty">
+                <button type="button" onclick="updateBasketQty(${idx}, -1)" aria-label="Decrease quantity">&minus;</button>
+                <span>${qty}</span>
+                <button type="button" onclick="updateBasketQty(${idx}, 1)" aria-label="Increase quantity">+</button>
+              </div>
+              <span class="inquiry-drawer__price">${unitPrice > 0 ? `KES ${lineTotal.toLocaleString()}` : "Price on request"}</span>
+            </div>
+          </div>
+          <button type="button" class="inquiry-drawer__remove" onclick="removeItem(${idx})" aria-label="Remove">&times;</button>
+        </li>`;
+        })
         .join("");
-      const total = basket.reduce((s, i) => s + i.price, 0);
+
+      const total = basket.reduce((sum, item) => sum + parseKesPrice(item.price) * (item.qty || 1), 0);
       if (totalEl) totalEl.textContent = `KES ${total.toLocaleString()}`;
+
       if (waBtn) {
-        const msg =
-          `Hello Nairobi Plumbers, I'd like to inquire about:\n` +
-          basket.map((i) => `- ${i.name}: KES ${i.price.toLocaleString()}`).join("\n");
-        waBtn.href = waLink(msg);
+        const lines = [
+          "Hello Nairobi Plumbers, I would like to inquire about the following items:",
+          "",
+        ];
+        basket.forEach((item, i) => {
+          const qty = item.qty || 1;
+          const unit = parseKesPrice(item.price);
+          const subtotal = unit * qty;
+          const priceText = unit > 0
+            ? `KES ${unit.toLocaleString()} x ${qty} = *KES ${subtotal.toLocaleString()}*`
+            : `Qty: ${qty} (Price on request)`;
+          lines.push(`${i + 1}. *${item.name}*`);
+          lines.push(`   ${priceText}`);
+          if (item.image) lines.push(`   Picture: ${item.image}`);
+          if (item.url)   lines.push(`   Product URL: ${item.url}`);
+          lines.push("");
+        });
+        lines.push(`*Total Items:* ${totalQty}`);
+        lines.push(`*Estimated Total: KES ${total.toLocaleString()}*`);
+        lines.push("");
+        lines.push("Please confirm availability and installation/delivery details. Thank you!");
+
+        waBtn.href = waLink(lines.join("\n"));
       }
     }
   }
+
+  window.updateBasketQty = (idx, delta) => {
+    if (!basket[idx]) return;
+    const nextQty = (basket[idx].qty || 1) + delta;
+    if (nextQty <= 0) {
+      basket.splice(idx, 1);
+    } else {
+      basket[idx].qty = nextQty;
+    }
+    save();
+    render();
+  };
 
   window.removeItem = (idx) => {
     basket.splice(idx, 1);
@@ -635,10 +761,53 @@ function initInquiry() {
   };
 
   window.addToBasket = (item) => {
-    basket.push(item);
+    const parsedPrice = parseKesPrice(item.price);
+    const existing = basket.find((b) => b.name === item.name);
+    if (existing) {
+      existing.qty = (existing.qty || 1) + 1;
+      if (parsedPrice > 0) existing.price = parsedPrice;
+      if (item.image) existing.image = item.image;
+      if (item.url)   existing.url = item.url;
+    } else {
+      basket.push({
+        name:  item.name || "Product",
+        price: parsedPrice,
+        qty:   1,
+        image: item.image || "/assets/instant-shower.png",
+        url:   item.url || "",
+      });
+    }
     save();
     render();
     drawer?.classList.add("open");
+  };
+
+  window.hydrateBasketFromProducts = (products) => {
+    if (!Array.isArray(products) || basket.length === 0) return;
+    let changed = false;
+    const byName = new Map(
+      products.map((p) => [p.name.trim().toLowerCase(), resolveProductMeta(p)])
+    );
+    basket.forEach((item) => {
+      const match = byName.get((item.name || "").trim().toLowerCase());
+      if (!match) return;
+      if (parseKesPrice(item.price) === 0 && match.price > 0) {
+        item.price = match.price;
+        changed = true;
+      }
+      if ((!item.image || item.image.startsWith("/assets/")) && match.image) {
+        item.image = match.image;
+        changed = true;
+      }
+      if (!item.url && match.url) {
+        item.url = match.url;
+        changed = true;
+      }
+    });
+    if (changed) {
+      save();
+      render();
+    }
   };
 
   floatBtn?.addEventListener("click", () => drawer?.classList.add("open"));
